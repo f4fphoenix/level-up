@@ -1,11 +1,17 @@
 # Changelog
-## 2.7.7 — partial release candidate (not merged or deployed)
+## 2.7.7 follow-up 1 — proposed, not merged
+- Combined personal export of progress, profile and activities, with explicit exclusions; existing backup format retained.
+- Additional defensive progress validation, save acknowledgement checks and account lifecycle refinements.
+- Final review reran 33/33 targeted synthetic JS checks against the candidate with original 2.7.6 source baseline; service worker syntax passed. No live database or browser clearance asserted.
+- PR #13 was merged by the owner; live deployment and final security clearance remain unverified. No database migration in this follow-up.
+## 2.7.7 — initial candidate merged (PR #13; deployment unverified)
 - Session lifecycle and account-change safeguards, verified sign-out result handling, explicit all-device sign-out label, guarded async account operations.
 - Save retry on reconnection, conflict review with separate in-tab drafts and explicit cloud-copy selection; pending data is not written to persistent browser storage. Closing the tab may lose unsaved work; export a private backup first.
 - Separate profile/activity export; existing progress backup format retained. Complete export, account deletion and verified server backup/restore remain outstanding.
 - Validation: 29/29 targeted synthetic JavaScript regression checks, including source parity checks against 2.7.6 for selected health/theme definitions. This is not a full browser, real-device, live authentication or database isolation test.
 - No database migration; security clearance and external sensitive-data beta remain blocked. Detailed findings are maintained privately.
 ## 2.8 planning — scope approved 2026-12-06
+- Owner approved deferral of separate staging until after internal 2.8.0–2.8.3 development. Staging and final security verification in 2.8.4 remain prerequisites to 2.8.5 closed beta. Unverified sensitive-data features remain disabled.
 - Document approved staged visual, health, BMI, insight and quality programme; retain social and sharing in 2.9.
 - Documentation merged (PR #10). No 2.8 implementation, clinical validation, security clearance or deployment claimed.
 ## 2.7.6 — merged (PR #2; live deployment not verified)
