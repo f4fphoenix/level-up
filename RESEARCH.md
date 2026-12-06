@@ -1,0 +1,2 @@
+# Research standards
+Educational health content must be supported by reputable sources, reviewed for scope, date and accuracy. Record source URL, title, relevant claim and review date before publishing. Distinguish cycle and fertility estimates from confirmed events; do not present the app as contraception or diagnosis. Avoid unsupported claims about recovery, weight or exercise. Encourage appropriate professional support when indicated. Original encouragement is not medical evidence. No clinical source library has been verified as part of this documentation PR.

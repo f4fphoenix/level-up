@@ -1,0 +1,2 @@
+# Marketing and growth
+Public product principles: optional, personal, calm and privacy-first. Proposed sharing experience: user-initiated Story exports for activities and selected achievements, theme-aware templates, photo overlays and preview controls. Route sharing requires location privacy controls. Sensitive health and recovery data is never shared automatically. Respect third-party data and platform terms. No automatic posting. Keep campaign budgets, commercial strategy and unpublished assets in restricted records.

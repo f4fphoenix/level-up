@@ -1,0 +1,2 @@
+# Design system
+Use lowercase life by you. branding, rounded typography, calm mobile-first layouts and a consistent wordmark. Preserve all 21 themes and appearance preferences. Colour is personal, not gender-assigned. Keep contrast, large text, reduced motion and touch targets accessible. Do not rely on colour alone for health or status information. Navigation and dashboards reflect enabled features; preserve logging flows. Motivational and educational content is optional, relevant and compact. No punitive recovery UI. Preview any share before exporting.
