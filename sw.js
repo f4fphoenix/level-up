@@ -1,2 +1,2 @@
-// LEVEL UP 2.1
+// LEVEL UP 2.4.1
 self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('level-up-'))await caches.delete(k);await self.clients.claim()})()));
