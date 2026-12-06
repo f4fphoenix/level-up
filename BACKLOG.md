@@ -22,8 +22,8 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P11 | Notifications, widgets, theme-specific icons and automatic light/dark | Medium | Parked |
 | C01 | Brand clearance and commercial readiness | High | Outstanding |
 | C02 | Closed beta, feedback and launch readiness | High | 2.8.5; staging and security gated |
-| P12 | App-wide design overhaul | High | 2.8.0 |
-| P13 | Dedicated Appearance settings | High | 2.8.0 |
+| P12 | App-wide design overhaul | High | 2.8.0 first navigation/settings candidate; full page audit and chart refinement pending |
+| P13 | Dedicated Appearance settings | High | 2.8.0 candidate implemented; browser/device verification pending |
 | P14 | Optional BMI calculator and historical trends | High | 2.8.1 |
 | P15 | Referenced health educational library | High | 2.8.1; evidence gated |
 | P16 | Physical recovery and subjective check-ins | High | 2.8.1 |
@@ -35,7 +35,7 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P22 | Custom challenges including 75 Hard-style routines | Medium | Parked; safety and scope review |
 | P23 | Hydration correction and removal | High | 2.8; triage |
 | P24 | Optional manual day completion and midnight rollover behaviour | Medium | Parked; requirements review |
-| P25 | Improve quote placement and easy switching between features | High | 2.8.0 |
+| P25 | Improve quote placement and easy switching between features | High | 2.8.0 first styling/navigation candidate; usability verification pending |
 | M04 | Ethical sponsorships and partnerships | Medium | Future; restricted commercial planning |
 | C03 | Subscription and pricing model | Medium | Commercial workstream |
 No automatic sensitive-data sharing. Detailed security and commercial work belongs in restricted records.
