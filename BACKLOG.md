@@ -2,11 +2,11 @@
 All entries are proposed unless verified in a release. Retain parked ideas when priorities change.
 | ID | Item | Priority | Target/status |
 |---|---|---|---|
-| P01 | Adaptive dashboards, navigation and primary focus | High | 2.7.6 |
-| P02 | Menstrual-only experience and contextual education | High | 2.7.6 |
-| P03 | Private recovery, urges, reasons, reflections, milestones, non-punitive setbacks | High | 2.7.6 |
-| P04 | Optional quotes, tone, favourites, referenced facts | High | 2.7.6 |
-| P05 | Optional gamification and progress display | High | 2.7.6 |
+| P01 | Adaptive dashboards, navigation and primary focus | High | 2.7.6 candidate; review pending |
+| P02 | Menstrual-only experience and contextual education | High | 2.7.6 candidate; review pending |
+| P03 | Private recovery, urges, reasons, reflections, milestones, non-punitive setbacks | High | 2.7.6 candidate; review pending |
+| P04 | Optional quotes, tone, favourites, referenced facts | High | 2.7.6 candidate; review pending |
+| P05 | Optional gamification and progress display | High | 2.7.6 partial; broader controls to verify |
 | S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | Before external beta |
 | S02 | Data export and deletion | High | Before beta sign-off |
 | S03 | Biometric/privacy lock | Medium | Parked |
