@@ -19,3 +19,6 @@ Final PR #14 review: 33/33 targeted checks rerun against the committed candidate
 
 ## 2.8.0 first visual candidate
 33/33 existing synthetic security/feature regression tests and 37 synthetic visual navigation assertions passed. Run `node tests/visual-280.cjs` and the existing security regression harness against the 2.7.7 baseline. No browser rendering or real-device test claimed. Full visual page audit, contrast/touch target checks and all other gates remain required.
+
+## 2.8.0 additional passes
+Run `node tests/hydration-280.cjs` and `node tests/smart-import-280.cjs` alongside visual and security regression harnesses. Smart Import is a fictional CSV preview only; no persistent writes or external processing. Actual touch, browser accessibility and eventual real-import validation remain gates.
