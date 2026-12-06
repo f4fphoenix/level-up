@@ -22,7 +22,7 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P11 | Notifications, widgets, theme-specific icons and automatic light/dark | Medium | Parked |
 | C01 | Brand clearance and commercial readiness | High | Outstanding |
 | C02 | Closed beta, feedback and launch readiness | High | 2.8.5; staging and security gated |
-| P12 | App-wide design overhaul | High | 2.8.0 first navigation/settings candidate; full page audit and chart refinement pending |
+| P12 | App-wide design overhaul | High | 2.8.0 app-wide source review and refinements implemented; actual browser/device verification pending |
 | P13 | Dedicated Appearance settings | High | 2.8.0 candidate implemented; browser/device verification pending |
 | P14 | Optional BMI calculator and historical trends | High | 2.8.1 |
 | P15 | Referenced health educational library | High | 2.8.1; evidence gated |
