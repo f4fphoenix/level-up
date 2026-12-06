@@ -14,3 +14,5 @@ Run `node tests/security-regression-277.cjs` on the candidate. Set `BASELINE_HTM
 
 ## 2.7.7 follow-up 1
 33/33 targeted synthetic checks passed, including combined export, malformed progress, invalid save acknowledgement and account-switch export cancellation. Actual browser/iOS, staging auth and isolation, server restore and deletion tests remain required. No production database changes. Detailed findings remain private.
+
+Final PR #14 review: 33/33 targeted checks rerun against the committed candidate and actual 2.7.6 source baseline; service worker syntax passed. This supports internal release review only, not full security clearance. Staging and full verification are scheduled in 2.8.4 after internal development and before 2.8.5 external beta. Existing test requirements remain in force.
