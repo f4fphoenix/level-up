@@ -10,6 +10,7 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | 2.7.7 initial fixes merged; follow-up validation proposed; live isolated-account and restore testing outstanding |
 | S02 | Data export and deletion | High | Combined progress/profile/activity export proposed; remaining server records, deletion and restore validation outstanding before beta sign-off |
 | S03 | Biometric/privacy lock | Medium | Parked |
+| S04 | Separate staging environment, synthetic accounts and full security/release verification | Critical | 2.8.4 after internal 2.8 development; mandatory before external beta |
 | P06 | Friend profiles, individual/shared challenges, encouragement and shared goals | Medium | 2.9 (deferred from 2.7.8) |
 | M01 | Opt-in Instagram Story templates for runs, activities and selected achievements | High | 2.9 (deferred from 2.7.9) |
 | M02 | Transparent overlays, theme matching, route privacy, brand assets, PBs, weekly summaries and event countdowns | Medium | 2.9 |
@@ -20,7 +21,7 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P10 | Secure private progress photos | Medium | Parked |
 | P11 | Notifications, widgets, theme-specific icons and automatic light/dark | Medium | Parked |
 | C01 | Brand clearance and commercial readiness | High | Outstanding |
-| C02 | Closed beta, feedback and launch readiness | High | 2.8.4; security gated |
+| C02 | Closed beta, feedback and launch readiness | High | 2.8.5; staging and security gated |
 | P12 | App-wide design overhaul | High | 2.8.0 |
 | P13 | Dedicated Appearance settings | High | 2.8.0 |
 | P14 | Optional BMI calculator and historical trends | High | 2.8.1 |
