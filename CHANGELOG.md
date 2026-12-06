@@ -1,5 +1,11 @@
 # Changelog
-## 2.7.7 follow-up 1 — proposed, not merged
+## 2.8.0 — internal release candidate (not merged)
+- Dedicated Appearance and Privacy & account destinations, grouped You/settings, live theme preview, enabled-feature shortcuts and quieter quote styling.
+- Existing 21 palettes, appearance preferences, security logic, health feature logic and backup/export actions retained; no new persisted state or database migration.
+- Added Today refinements, hydration slider and corrections, chart summaries and feature/form styling. Smart Import supports local fictional CSV preview only; no import writes, OCR or external processing.
+- Synthetic checks: 33 existing, 37 navigation, 39 hydration/chart and 18 Smart Import assertions. App-wide source review and styling pass completed. All 127 synthetic checks rerun after contrast adjustments; 168/168 calculated palette pairs across 21 themes meet 4.5:1. Actual browser rendering and device accessibility verification remain outstanding.
+- Owner accepts outstanding browser and iPhone testing for internal testing only. No new sensitive-data functionality enabled. Staging and security clearance remain mandatory before external beta.
+## 2.7.7 follow-up 1 — merged (PR #14; deployment unverified)
 - Combined personal export of progress, profile and activities, with explicit exclusions; existing backup format retained.
 - Additional defensive progress validation, save acknowledgement checks and account lifecycle refinements.
 - Final review reran 33/33 targeted synthetic JS checks against the candidate with original 2.7.6 source baseline; service worker syntax passed. No live database or browser clearance asserted.

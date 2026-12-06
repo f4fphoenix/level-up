@@ -7,8 +7,8 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P03 | Private recovery, urges, reasons, reflections, milestones, non-punitive setbacks | High | 2.7.6 merged; 2.8 refinements planned |
 | P04 | Optional quotes, tone, favourites, referenced facts | High | 2.7.6 merged; 2.8 refinements planned |
 | P05 | Optional gamification and progress display | High | 2.7.6 partial; 2.8 completion planned |
-| S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | 2.7.7 initial fixes merged; follow-up validation proposed; live isolated-account and restore testing outstanding |
-| S02 | Data export and deletion | High | Combined progress/profile/activity export proposed; remaining server records, deletion and restore validation outstanding before beta sign-off |
+| S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | 2.7.7 initial fixes and follow-up merged; live isolated-account and restore testing outstanding |
+| S02 | Data export and deletion | High | Combined progress/profile/activity export merged; remaining server records, deletion and restore validation outstanding before beta sign-off |
 | S03 | Biometric/privacy lock | Medium | Parked |
 | S04 | Separate staging environment, synthetic accounts and full security/release verification | Critical | 2.8.4 after internal 2.8 development; mandatory before external beta |
 | P06 | Friend profiles, individual/shared challenges, encouragement and shared goals | Medium | 2.9 (deferred from 2.7.8) |
@@ -22,8 +22,8 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P11 | Notifications, widgets, theme-specific icons and automatic light/dark | Medium | Parked |
 | C01 | Brand clearance and commercial readiness | High | Outstanding |
 | C02 | Closed beta, feedback and launch readiness | High | 2.8.5; staging and security gated |
-| P12 | App-wide design overhaul | High | 2.8.0 |
-| P13 | Dedicated Appearance settings | High | 2.8.0 |
+| P12 | App-wide design overhaul | High | 2.8.0 app-wide source review and refinements implemented; actual browser/device verification pending |
+| P13 | Dedicated Appearance settings | High | 2.8.0 candidate implemented; browser/device verification pending |
 | P14 | Optional BMI calculator and historical trends | High | 2.8.1 |
 | P15 | Referenced health educational library | High | 2.8.1; evidence gated |
 | P16 | Physical recovery and subjective check-ins | High | 2.8.1 |
@@ -33,9 +33,10 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P20 | Barcode scanning and comprehensive food database | Medium | Future |
 | P21 | Automated training plans | Medium | Parked pending validation |
 | P22 | Custom challenges including 75 Hard-style routines | Medium | Parked; safety and scope review |
-| P23 | Hydration correction and removal | High | 2.8; triage |
+| P23 | Hydration correction and removal | High | 2.8.0 implemented and synthetic-tested; touch verification pending |
 | P24 | Optional manual day completion and midnight rollover behaviour | Medium | Parked; requirements review |
-| P25 | Improve quote placement and easy switching between features | High | 2.8.0 |
+| P25 | Improve quote placement and easy switching between features | High | 2.8.0 first styling/navigation candidate; usability verification pending |
+| P26 | Smart Import: optional file/text import, source mapping, preview, duplicate and conflict review, explicit save and provenance | High | 2.8.0 fictional CSV preview only; real imports gated on validation, privacy and security; screenshots and integrations remain proposed |
 | M04 | Ethical sponsorships and partnerships | Medium | Future; restricted commercial planning |
 | C03 | Subscription and pricing model | Medium | Commercial workstream |
 No automatic sensitive-data sharing. Detailed security and commercial work belongs in restricted records.

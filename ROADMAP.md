@@ -4,8 +4,8 @@ Founder-approved direction 2026-12-06. Implementation, evidence, security and re
 |---|---|---|
 | Foundation | Documentation and review workflow | Merged (PR #1) |
 | 2.7.6 | Personal Experience Update | Merged (PR #2); live deployment verification outstanding |
-| 2.7.7 | Security, privacy, authentication and data reliability | Initial candidate merged (PR #13); follow-up 1 proposed; remaining security and data ownership gates outstanding |
-| 2.8.0 | Visual experience and design system | Scope approved; not implemented |
+| 2.7.7 | Security, privacy, authentication and data reliability | Initial candidate and follow-up merged (PRs #13 and #14); remaining security and data ownership gates outstanding |
+| 2.8.0 | Visual experience and design system | Internal release candidate; 127 synthetic and 168 palette contrast checks passed; owner accepts outstanding browser/device verification for internal testing only |
 | 2.8.1 | Evidence-based health, education and optional BMI | Scope approved; evidence review pending |
 | 2.8.2 | Optional validated personal insights | Scope approved; rule validation pending |
 | 2.8.3 | Quality, accessibility and refinement | Planned |
