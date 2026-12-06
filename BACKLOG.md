@@ -7,8 +7,8 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P03 | Private recovery, urges, reasons, reflections, milestones, non-punitive setbacks | High | 2.7.6 merged; 2.8 refinements planned |
 | P04 | Optional quotes, tone, favourites, referenced facts | High | 2.7.6 merged; 2.8 refinements planned |
 | P05 | Optional gamification and progress display | High | 2.7.6 partial; 2.8 completion planned |
-| S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | 2.7.7 initial fixes merged; follow-up validation proposed; live isolated-account and restore testing outstanding |
-| S02 | Data export and deletion | High | Combined progress/profile/activity export proposed; remaining server records, deletion and restore validation outstanding before beta sign-off |
+| S01 | Security review, account isolation, authentication, sync, backup and recovery | Critical | 2.7.7 initial fixes and follow-up merged; live isolated-account and restore testing outstanding |
+| S02 | Data export and deletion | High | Combined progress/profile/activity export merged; remaining server records, deletion and restore validation outstanding before beta sign-off |
 | S03 | Biometric/privacy lock | Medium | Parked |
 | S04 | Separate staging environment, synthetic accounts and full security/release verification | Critical | 2.8.4 after internal 2.8 development; mandatory before external beta |
 | P06 | Friend profiles, individual/shared challenges, encouragement and shared goals | Medium | 2.9 (deferred from 2.7.8) |
