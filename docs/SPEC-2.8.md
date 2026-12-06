@@ -1,5 +1,5 @@
 # life by you. — 2.8 Personal Wellbeing Update
-Revision 1.0 | Founder scope approved 2026-12-06 | Implementation pending
+Revision 1.1 | Founder scope approved 2026-12-06 | Implementation pending
 This is the public-safe engineering specification. Detailed commercial plans, sensitive findings and personal records remain restricted. Approval of scope is not clinical validation, security clearance, implementation or deployment approval.
 
 ## Principles
@@ -30,10 +30,12 @@ Candidate families include sleep/mood/energy/recovery, activity/sleep/recovery/w
 Optional separate controls for quotes and education; default at most one of each on daily view. Source-linked guides, metric explanations, daily facts, practical suggestions and safety guidance. Verify original sources, population, evidence strength, claim, limitations and review dates; appropriate scientific/clinical review before publishing. Version content and review periodically. No commercial influence on scientific recommendations.
 
 ## Engineering and safety
-Review current code before changes; incrementally modularise UI, calculations and content; preserve backward-compatible state and provenance (units, dates, source, manual/imported). Use feature branches, versioned releases, synthetic test accounts, migration and rollback plans, regression tests and owner approval. No production database changes without approval. Security review precedes additional sensitive-data expansion and external real-sensitive-data beta: server-side authorisation, isolation, authentication, session handling, sync conflicts/failures, backup/restore, export/deletion, local data, dependencies, secrets and consent. Keep findings private. No automatic sensitive sharing.
+Review current code before changes; incrementally modularise UI, calculations and content; preserve backward-compatible state and provenance (units, dates, source, manual/imported). Use feature branches, versioned releases, synthetic test accounts, migration and rollback plans, regression tests and owner approval. No production database changes without approval. Internal development of 2.8.0–2.8.3 may precede staging with synthetic data only; unverified sensitive-data functionality must remain disabled. Full security review precedes activation of such functionality and external real-sensitive-data beta: server-side authorisation, isolation, authentication, session handling, sync conflicts/failures, backup/restore, export/deletion, local data, dependencies, secrets and consent. Keep findings private. No automatic sensitive sharing.
 ## 2.8.3 — Quality
 Apply acceptance checklist to every milestone; test real iOS Safari/installed PWA, all themes, single and mixed feature modes, data preservation, accessibility, BMI units and input, insight consent/sufficiency/deletion, security and deployment. Distinguish planned, implemented, tested, merged and deployed.
-## 2.8.4 — Closed beta
+## 2.8.4 — Staging and release verification
+Establish a separate synthetic-data staging environment after 2.8.0–2.8.3 development. Complete server-side isolation, authentication, backup/restore, export/deletion, browser and real-device regression, privacy and release gates. No production database changes or infrastructure costs without separate owner approval. Security clearance remains outstanding.
+## 2.8.5 — Closed beta
 Only after security clearance, reviewed education, privacy/consent disclosures, export/deletion, support and incident response readiness. Owner approves onboarding. Synthetic data first.
 ## Deferred, retained
 2.9 social and sharing (former 2.7.8/2.7.9): friends, shared challenges, encouragement, opt-in story templates, personal bests, weekly summaries, event countdowns, transparent overlays, theme branding and route privacy. Native iOS and health integrations remain future work. See permanent backlog. No feature removed by reprioritisation.
