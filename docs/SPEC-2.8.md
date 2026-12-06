@@ -1,0 +1,39 @@
+# life by you. — 2.8 Personal Wellbeing Update
+Revision 1.0 | Founder scope approved 2026-12-06 | Implementation pending
+This is the public-safe engineering specification. Detailed commercial plans, sensitive findings and personal records remain restricted. Approval of scope is not clinical validation, security clearance, implementation or deployment approval.
+
+## Principles
+The app adapts to the user. All features are optional. Preserve data, preferences, storage identifiers, all 21 themes, accessibility, rounded typography and mobile-first design. Avoid judgment, pressure and compulsory gamification. Disabling a feature hides it without deleting its records. No automatic sharing of sensitive information.
+
+## 2.8.0 — Visual experience
+UX-001–014: retain brand and all 21 themes; dedicated Appearance page with live previews; grouped You/settings destinations; consistent spacing, cards, buttons, icons, charts and history; adaptive navigation; accessible contrast, text scaling and touch targets; reduced motion; loading, empty, offline and error states; preserve custom accent, card shape and density; review every page; appearance reset cannot delete records; never rely on colour alone.
+Provide easy switching between enabled features, including mixed menstrual, hydration and fitness use. Keep optional quote and educational content relevant and unobtrusive. Standard feature experience: overview, log/edit/correct, trends, understand, optional insights, preferences.
+
+## 2.8.1 — Evidence-based health
+All ten initial research areas reported complete (159 reference entries, not verified unique sources). Exact register and clinical review remain required before publication. Requirements below are approved planning direction; individual claims, thresholds and clinical rules require verification.
+- MEN-001–010 / Research 001 (6): dedicated cycle dashboard, calendar, symptoms, flow, energy, mood, notes, variability and history; distinguish observations from predictions; reviewed hormone and phase education; irregular-cycle controls; care guidance; private by default; explicit consent for cross-feature analysis. Not contraception or confirmed ovulation.
+- REC-001–010 / Research 002 (8): independent private goals, motivations, optional streaks and milestones, non-punitive setbacks, urges/triggers/coping, check-ins/reflections, reviewed education and professional support. Preserve previous successful days; distinguish recorded-day streaks from elapsed time. Include medically appropriate alcohol withdrawal guidance; no abrupt cessation advice where unsafe.
+- SLP-001–010 / Research 003 (15): duration, subjective quality, bedtime/wake time, consistency, trends, disturbances and notes; reviewed sleep/circadian education; distinguish manual/imported records; optional associations; no sleep disorder diagnosis.
+- FIT-001–010 / Research 004 (16): retain activities, improve history/PBs, weekly volume/duration, optional perceived exertion, strength progression and reviewed exercise/recovery education; no compulsory goals; integration-ready provenance. Automated training plans and injury prediction remain parked.
+- PHY-001–008 / Research 005 (18): distinct physical recovery feature; subjective recovery, soreness, fatigue/energy, resting heart rate trends, optional sleep/activity associations, reviewed education; no unsupported readiness scores or injury predictions.
+- NUT-001–008 / Research 006 (22): optional evidence-informed dietary education, macronutrients, energy balance, fibre, dietary preferences and appropriate professional guidance; no moralising or aggressive restrictions. Comprehensive food diary/database, scanning and meal planning remain future scope.
+- HYD-001–009 / Research 007 (15): retain records, flexible goals, quick add and correction/removal, unit support, trends, individual requirements, heat/exercise/electrolyte education and excessive intake safety; no universal compulsory target.
+- WEL-001–009 / Research 008 (25): optional mood/stress/energy, private reflections, descriptive history, reviewed exercises, contextual motivation, professional/crisis support; no diagnosis, compulsory happiness score or disclosure.
+- HAB-001–009 / Research 009 (17): custom habits, schedules and completion criteria, optional reminders/streaks/achievements/rewards, pause without loss, long-term progress, reviewed behaviour education and no punishment. Finish or explicitly carry forward remaining gamification controls.
+- BMI-001–012: optional Weight & Body calculator using saved height/latest weight or independent manual input; kg/m² formula, metric/imperial conversions, one decimal, input validation, historical trends using appropriate historical height, reviewed limitations, hide option, no punitive messaging or automatic sharing. Avoid adult classification for children/pregnancy; interpretation requires evidence review.
+
+## 2.8.2 — Personal insights
+Research 010 (17 references, 25 candidate rules reported). Retrieve exact rule registry and validate each rule before enabling. No fabricated thresholds or unrestricted clinical inference. Opt-in, per-category and purpose consent; enabled features only; sufficient usable observations; missing values not zero-filled; descriptive association, not causation or diagnosis; explain source records, time window, calculation, uncertainty and limitations. Recalculate/remove after edits/deletion; stop processing and remove affected derived insights on withdrawal. Keep sensitive data private. No sponsor targeting.
+Candidate families include sleep/mood/energy/recovery, activity/sleep/recovery/wellbeing, cycle/symptoms/energy, hydration/activity, habit consistency, private triggers/urges and weight trends; these are illustrative, not the exact 25 rules.
+
+## Education
+Optional separate controls for quotes and education; default at most one of each on daily view. Source-linked guides, metric explanations, daily facts, practical suggestions and safety guidance. Verify original sources, population, evidence strength, claim, limitations and review dates; appropriate scientific/clinical review before publishing. Version content and review periodically. No commercial influence on scientific recommendations.
+
+## Engineering and safety
+Review current code before changes; incrementally modularise UI, calculations and content; preserve backward-compatible state and provenance (units, dates, source, manual/imported). Use feature branches, versioned releases, synthetic test accounts, migration and rollback plans, regression tests and owner approval. No production database changes without approval. Security review precedes additional sensitive-data expansion and external real-sensitive-data beta: server-side authorisation, isolation, authentication, session handling, sync conflicts/failures, backup/restore, export/deletion, local data, dependencies, secrets and consent. Keep findings private. No automatic sensitive sharing.
+## 2.8.3 — Quality
+Apply acceptance checklist to every milestone; test real iOS Safari/installed PWA, all themes, single and mixed feature modes, data preservation, accessibility, BMI units and input, insight consent/sufficiency/deletion, security and deployment. Distinguish planned, implemented, tested, merged and deployed.
+## 2.8.4 — Closed beta
+Only after security clearance, reviewed education, privacy/consent disclosures, export/deletion, support and incident response readiness. Owner approves onboarding. Synthetic data first.
+## Deferred, retained
+2.9 social and sharing (former 2.7.8/2.7.9): friends, shared challenges, encouragement, opt-in story templates, personal bests, weekly summaries, event countdowns, transparent overlays, theme branding and route privacy. Native iOS and health integrations remain future work. See permanent backlog. No feature removed by reprioritisation.
