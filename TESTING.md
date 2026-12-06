@@ -8,3 +8,6 @@
 - Document known limitations, rollback plan and any database migration.
 - Open a PR; owner approves before merge and production deployment. Verify deployed version separately.
 Documentation-only changes require diff review; they do not constitute application regression or security testing.
+
+## 2.7.7 targeted checks
+Run `node tests/security-regression-277.cjs` on the candidate. Set `BASELINE_HTML` to a trusted 2.7.6 `index.html` for source parity checks; without it those checks are self-comparisons, not evidence of baseline parity. The initial run used the actual main branch as baseline and passed 29/29 in a synthetic JS environment. These tests do not establish browser, live account isolation, backup/restore, complete export/deletion, or security clearance. All original regression and beta gates remain mandatory. Reverting this client-only branch requires no database rollback.
