@@ -22,3 +22,5 @@ Final PR #14 review: 33/33 targeted checks rerun against the committed candidate
 
 ## 2.8.0 additional passes
 Run `node tests/hydration-280.cjs` and `node tests/smart-import-280.cjs` alongside visual and security regression harnesses. Smart Import is a fictional CSV preview only; no persistent writes or external processing. Actual touch, browser accessibility and eventual real-import validation remain gates.
+
+Final candidate review: 127/127 synthetic checks (33 core, 37 navigation, 39 hydration/chart, 18 import preview) rerun against latest application source and main baseline. All 168 selected CSS palette pairs across 21 themes meet 4.5:1 after minor muted-text adjustments. Browser runtime verification blocked by source transfer/network access; no rendered visual or actual iOS clearance asserted. PR remains draft pending verification or explicit owner acceptance of internal testing limitations. All external beta security gates retained.
