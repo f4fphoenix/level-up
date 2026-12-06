@@ -1,5 +1,10 @@
 # Changelog
-## 2.7.7 — partial release candidate (not merged or deployed)
+## 2.7.7 follow-up 1 — proposed, not merged
+- Combined personal export of progress, profile and activities, with explicit exclusions; existing backup format retained.
+- Additional defensive progress validation, save acknowledgement checks and account lifecycle refinements.
+- 33/33 targeted synthetic JS checks passed against the candidate with original 2.7.6 source baseline. No live database or browser clearance asserted.
+- PR #13 was merged by the owner; live deployment and final security clearance remain unverified. No database migration in this follow-up.
+## 2.7.7 — initial candidate merged (PR #13; deployment unverified)
 - Session lifecycle and account-change safeguards, verified sign-out result handling, explicit all-device sign-out label, guarded async account operations.
 - Save retry on reconnection, conflict review with separate in-tab drafts and explicit cloud-copy selection; pending data is not written to persistent browser storage. Closing the tab may lose unsaved work; export a private backup first.
 - Separate profile/activity export; existing progress backup format retained. Complete export, account deletion and verified server backup/restore remain outstanding.
