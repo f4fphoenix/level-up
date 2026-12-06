@@ -1,7 +1,13 @@
 # Changelog
+## 2.7.7 — partial release candidate (not merged or deployed)
+- Session lifecycle and account-change safeguards, verified sign-out result handling, explicit all-device sign-out label, guarded async account operations.
+- Save retry on reconnection, conflict review with separate in-tab drafts and explicit cloud-copy selection; pending data is not written to persistent browser storage. Closing the tab may lose unsaved work; export a private backup first.
+- Separate profile/activity export; existing progress backup format retained. Complete export, account deletion and verified server backup/restore remain outstanding.
+- Validation: 29/29 targeted synthetic JavaScript regression checks, including source parity checks against 2.7.6 for selected health/theme definitions. This is not a full browser, real-device, live authentication or database isolation test.
+- No database migration; security clearance and external sensitive-data beta remain blocked. Detailed findings are maintained privately.
 ## 2.8 planning — scope approved 2026-12-06
 - Document approved staged visual, health, BMI, insight and quality programme; retain social and sharing in 2.9.
-- Documentation review pending. No 2.8 implementation, clinical validation, security clearance or deployment claimed.
+- Documentation merged (PR #10). No 2.8 implementation, clinical validation, security clearance or deployment claimed.
 ## 2.7.6 — merged (PR #2; live deployment not verified)
 - Adaptive navigation and dedicated single-feature experiences, including cycle and private recovery.
 - Optional encouragement, tone and favourites; contextual educational content with source links.
