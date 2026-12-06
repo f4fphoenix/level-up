@@ -8,4 +8,4 @@ As much or as little as you want. A modular personal wellbeing and activity web 
 - GitHub Pages: hosting; Supabase: authentication and persistence.
 
 ## Development
-Repository baseline: 2.7.5, verified from the service worker. See [roadmap](ROADMAP.md), [backlog](BACKLOG.md), [engineering instructions](AGENTS.md), [testing](TESTING.md) and [security](SECURITY.md). Use separate branches and synthetic test data. Do not publish changes until reviewed. External beta readiness has not been verified.
+Release candidate: 2.7.6 (production deployment not yet verified). See [roadmap](ROADMAP.md), [backlog](BACKLOG.md), [engineering instructions](AGENTS.md), [testing](TESTING.md) and [security](SECURITY.md). Use separate branches and synthetic test data. Do not publish changes until reviewed. External beta readiness has not been verified.
