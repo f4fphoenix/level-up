@@ -2,9 +2,10 @@
 ## 2.8.0 — first visual development candidate (not merged)
 - Dedicated Appearance and Privacy & account destinations, grouped You/settings, live theme preview, enabled-feature shortcuts and quieter quote styling.
 - Existing 21 palettes, appearance preferences, security logic, health feature logic and backup/export actions retained; no new persisted state or database migration.
-- 33/33 existing synthetic regression checks and 37 targeted visual/navigation assertions passed. Browser rendering, device accessibility, full page audit and chart redesign remain outstanding.
+- Added Today refinements, hydration slider and corrections, chart summaries and feature/form styling. Smart Import supports local fictional CSV preview only; no import writes, OCR or external processing.
+- Synthetic checks: 33 existing, 37 navigation, 39 hydration/chart and 18 Smart Import assertions. Browser rendering, device accessibility and full page audit remain outstanding.
 - No new sensitive-data functionality enabled. Staging and security clearance remain mandatory before external beta.
-## 2.7.7 follow-up 1 — proposed, not merged
+## 2.7.7 follow-up 1 — merged (PR #14; deployment unverified)
 - Combined personal export of progress, profile and activities, with explicit exclusions; existing backup format retained.
 - Additional defensive progress validation, save acknowledgement checks and account lifecycle refinements.
 - Final review reran 33/33 targeted synthetic JS checks against the candidate with original 2.7.6 source baseline; service worker syntax passed. No live database or browser clearance asserted.
