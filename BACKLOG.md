@@ -33,9 +33,10 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P20 | Barcode scanning and comprehensive food database | Medium | Future |
 | P21 | Automated training plans | Medium | Parked pending validation |
 | P22 | Custom challenges including 75 Hard-style routines | Medium | Parked; safety and scope review |
-| P23 | Hydration correction and removal | High | 2.8; triage |
+| P23 | Hydration correction and removal | High | 2.8.0 implemented and synthetic-tested; touch verification pending |
 | P24 | Optional manual day completion and midnight rollover behaviour | Medium | Parked; requirements review |
 | P25 | Improve quote placement and easy switching between features | High | 2.8.0 first styling/navigation candidate; usability verification pending |
+| P26 | Smart Import: optional file/text import, source mapping, preview, duplicate and conflict review, explicit save and provenance | High | 2.8.0 fictional CSV preview only; real imports gated on validation, privacy and security; screenshots and integrations remain proposed |
 | M04 | Ethical sponsorships and partnerships | Medium | Future; restricted commercial planning |
 | C03 | Subscription and pricing model | Medium | Commercial workstream |
 No automatic sensitive-data sharing. Detailed security and commercial work belongs in restricted records.
