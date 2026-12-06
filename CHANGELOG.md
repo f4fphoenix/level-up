@@ -1,5 +1,8 @@
 # Changelog
-## 2.7.6 — release candidate (not deployed)
+## 2.8 planning — scope approved 2026-12-06
+- Document approved staged visual, health, BMI, insight and quality programme; retain social and sharing in 2.9.
+- Documentation review pending. No 2.8 implementation, clinical validation, security clearance or deployment claimed.
+## 2.7.6 — merged (PR #2; live deployment not verified)
 - Adaptive navigation and dedicated single-feature experiences, including cycle and private recovery.
 - Optional encouragement, tone and favourites; contextual educational content with source links.
 - Recovery check-ins, reasons, urge logging, setback reflections and recorded-day progress controls.
