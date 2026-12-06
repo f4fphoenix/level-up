@@ -1,12 +1,16 @@
 # Roadmap
-Planning baseline: 2026-12-06. Targets are provisional; release gates override dates.
+Founder-approved direction 2026-12-06. Implementation, evidence, security and release approvals remain separate; release gates override dates.
 | Target | Scope | Status |
 |---|---|---|
 | Foundation | Documentation and review workflow | Merged (PR #1) |
-| 2.7.6 | Adaptive layouts and navigation, cycle and recovery experiences, optional encouragement and education | Release candidate; simulated browser checks passed, approval pending |
-| 2.7.7 | Security, privacy, authentication and data reliability | Required before external sensitive-data beta |
-| 2.7.8 | Optional social experience | Planned |
-| 2.7.9 | Sharing and launch preparation | Proposed |
-| 2.8 | Closed beta and fitness improvements | Security gated |
+| 2.7.6 | Personal Experience Update | Merged (PR #2); live deployment verification outstanding |
+| 2.7.7 | Security, privacy, authentication and data reliability | Critical prerequisite |
+| 2.8.0 | Visual experience and design system | Scope approved; not implemented |
+| 2.8.1 | Evidence-based health, education and optional BMI | Scope approved; evidence review pending |
+| 2.8.2 | Optional validated personal insights | Scope approved; rule validation pending |
+| 2.8.3 | Quality, accessibility and refinement | Planned |
+| 2.8.4 | Closed beta | Security and clinical review gated |
+| 2.9 | Optional social experience and sharing (formerly 2.7.8/2.7.9) | Deferred, not cancelled |
 | 3.0 | Native iOS exploration | Future |
+See [2.8 specification](docs/SPEC-2.8.md) and [acceptance gates](docs/ACCEPTANCE-2.8.md).
 Maintain three workstreams: product, security/commercial readiness, marketing/growth. Keep confidential details in restricted project records.
