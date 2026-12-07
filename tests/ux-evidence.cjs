@@ -224,6 +224,24 @@ if(process.env.UX_STAGE3==='1'){
  assert(await page.locator('.metric-hero280 h1').textContent()==='7h 42m','Sleep duration formatting incorrect');
  assert(await page.locator('.sleep-details283').textContent().then(t=>t.includes('22:18')&&t.includes('06:00')&&t.includes('Good')),'Sleep details missing');
  await capture('stage3-sleep');
+ await page.evaluate(()=>{s.features262.steps=true;s.features262.heart=true;rows273('steps')[date()]={steps:0};rows273('steps')[past(2)]={steps:6000};delete rows273('steps')[past(1)];pref273('steps').target=8000;openMetric273('steps');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.movement-studio283').textContent().then(t=>t.includes('3,000')||t.includes('3000')),'Recorded zero steps must count in average');
+ assert(await page.locator('.movement-studio283 svg').getAttribute('aria-label').then(t=>t.includes('Not logged')&&t.includes('0 steps')),'Missing days and zero steps must differ');
+ await capture('stage3-movement');
+ await page.evaluate(()=>{rows273('heart')[date()]={bpm:60};rows273('heart')[past(2)]={bpm:66};pref273('heart').target=80;openMetric273('heart');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('60')),'Latest heart rate incorrect');
+ assert(await page.locator('.heart-details283').textContent().then(t=>t.includes('63 bpm')),'Heart average incorrect');
+ assert(!(await page.locator('.metric-hero280').textContent()).includes('Personal target'),'Heart rate must not display a target');
+ await capture('stage3-heart');
+ await page.evaluate(()=>{pref273('hydration').drinkSizes283=[300,600,900];rows273('hydration')[date()]={water:1000};openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByRole('button',{name:'Add 300 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1300),'Custom hydration amount incorrect');
+ await page.getByRole('button',{name:'Remove 300 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Custom hydration subtraction incorrect');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1300),'Custom subtraction undo incorrect');
+ await page.evaluate(()=>{pref273('hydration').drinkSizes283=[250,500,750];clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+
 
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
