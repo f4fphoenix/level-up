@@ -38,3 +38,7 @@
 - 2.7.1: cycle preferences and private goals.
 - 2.7.0: personalised Today.
 Historical summaries are not a new test or deployment claim.
+
+## Design baseline 1.0 — 2026-12-07 (documentation only)
+- Founder approved 32/32 concept packages, including amended cycle/history date navigation and quiet motion A.
+- Master register and implementation specification prepared; existing roadmap and security/clinical gates retained. No application code, data, tests or deployment changed by this documentation update.

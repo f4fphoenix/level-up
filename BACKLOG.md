@@ -40,3 +40,15 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | M04 | Ethical sponsorships and partnerships | Medium | Future; restricted commercial planning |
 | C03 | Subscription and pricing model | Medium | Commercial workstream |
 No automatic sensitive-data sharing. Detailed security and commercial work belongs in restricted records.
+
+## Design baseline follow-up — 2026-12-07
+| ID | Item | Priority | Target/status |
+|---|---|---|---|
+| P27 | Implement and verify all 32 approved concepts against master register, including ly. assets, capsule navigation, floating switcher and independent settings | High | Proposed 2.8 visual follow-up/quality; exact version pending |
+| P28 | Shared sliding date strip and calendar/timeline/year views | High | Design approved; implementation pending |
+| P29 | Feature-specific empty states, guided onboarding and quiet motion | High | Design approved; implementation pending |
+| P30 | Squad group photo, membership permissions and moderation | Medium | 2.9; design approved, security gated |
+| P31 | Personal milestones, essential rewards and monthly/yearly reviews | Medium | Design approved; scope allocation pending |
+| P32 | Optional rotating schedules, multiple routines and linked habits | Medium | Future scope/compatibility review |
+| P33 | Optional calendar integration, additional auth, digital collectibles and partner benefits | Medium | Parked; security/commercial gates |
+Existing P22/P24/P26 retain challenge, day completion and smart import scope; no implementation implied. See [register](docs/DESIGN-APPROVAL-REGISTER.md).
