@@ -1,5 +1,6 @@
 name: Stage 3B UX evidence (isolated)
 on:
+  workflow_dispatch:
   push:
     branches: [feature/ux-03b-personal]
 permissions:
