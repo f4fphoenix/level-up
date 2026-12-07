@@ -342,6 +342,81 @@ if(process.env.UX_STAGE3B==='1'){
  }
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
+if(process.env.UX_STAGE4==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{s.features262.habits=true;s.features262.xp=true;s.assessment={};s.habits=[{id:'syntheticrhythm',name:'Sample morning habit',target:10,step:5,unit:'min',xp:10,active:true,when:'Morning',weekdays:[0,1,2,3,4,5,6]}];s.days={[past(2)]:{missions:{syntheticrhythm:{...s.habits[0],value:10}}},[date()]:{routineLocked:true,missions:{syntheticrhythm:{...s.habits[0],value:5}}}};s.rewards=[{id:'samplecheap',name:'Sample available reward',cost:1},{id:'samplelater',name:'Sample later reward',cost:10000}];s.redeemed=[];go('Habits');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const history=await page.evaluate(()=>JSON.stringify(s.days));
+ const credits=await page.evaluate(()=>balance());
+ assert(await page.locator('.rhythm-group285').textContent().then(t=>t.includes('Morning')&&t.includes('Sample morning habit')),'Rhythm grouping missing');
+ assert(await page.locator('.rhythm-days285 .scheduled285').count()===7,'Rhythm weekdays missing');
+ await page.getByRole('button',{name:'Pause',exact:true}).click();
+ assert(await page.evaluate(()=>!s.habits[0].active&&s.habits[0].routineStatus285==='paused'),'Pause state not stored');
+ assert(await page.evaluate(()=>JSON.stringify(s.days))===history,'Pause modified locked routine history');
+ assert(await page.evaluate(()=>balance())===credits,'Pause modified credit balance');
+ await page.locator('details summary').filter({hasText:'Paused & archived habits'}).click();
+ await page.getByRole('button',{name:'Resume',exact:true}).click();
+ assert(await page.evaluate(()=>s.habits[0].active),'Resume failed');
+ assert(await page.evaluate(()=>JSON.stringify(s.days))===history,'Resume modified locked routine history');
+ await capture('stage4-rhythm');
+ await page.evaluate(()=>go('Progress'));
+ assert(await page.locator('.journey-day285').count()===2,'Timeline did not reflect recorded days');
+ assert(await page.locator('.progress-optional285').evaluate(e=>!e.open),'XP detail expanded by default');
+ await capture('stage4-journey');
+ await page.evaluate(()=>{s.features262.xp=false;render()});
+ assert(await page.locator('.journey-day285').count()===2&&await page.locator('.progress-optional285').count()===0,'XP disabled removed personal timeline or exposed gamification');
+ await page.evaluate(()=>{s.features262.xp=true;go('Rewards')});
+ assert(await page.locator('.reward-card285').count()===2,'Reward cards missing');
+ assert(await page.locator('.reward-card285').filter({hasText:'Sample later reward'}).getByRole('button',{name:'Redeem'}).isDisabled(),'Unaffordable reward enabled');
+ assert(await page.evaluate(()=>balance())===credits,'Rewards view changed credits');
+ await capture('stage4-rewards');
+ // History and knowledge use only enabled sources; private journals never enter general history.
+ await page.evaluate(()=>{s.features262.sleep=true;s.features262.body=true;s.features262.cycle=true;s.features262.wellbeing=true;s.features262.private=true;rows273('sleep')[past(2)]={hours:7.5};rows273('body')[past(2)]={waist:85};historyDate285=past(2);historyFilter285='all';historyView285='month';go('History285')});
+ assert(await page.locator('.history-grid285').count()===1,'History month missing');
+ assert(await page.evaluate(()=>historyEntries285()[past(2)].some(r=>r.key==='sleep')),'History missing enabled sleep record');
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>!['cycle','private','wellbeing'].includes(r.key))),'Sensitive source exposed in general history');
+ await page.getByRole('button',{name:'Timeline',exact:true}).click();
+ assert(await page.evaluate(()=>historyDate285===past(2)&&historyView285==='timeline'),'History date lost on view change');
+ await page.getByRole('button',{name:'Year',exact:true}).click();
+ assert(await page.locator('.history-year285 .history-month285').count()===12,'History year incomplete');
+ await page.evaluate(()=>{historySet285('filter','sleep');historySet285('view','month')});
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>r.key==='sleep')),'History filter leaked other sources');
+ await capture('stage4-history');
+ await page.evaluate(()=>{go('Knowledge285');knowledgeFilter285='sleep';render()});
+ assert(await page.locator('.knowledge-card285').count()===1,'Knowledge sleep topic missing');
+ await page.getByRole('button',{name:'Bookmark',exact:true}).click();
+ assert(await page.evaluate(()=>knowledgeBookmarks285().includes('sleep-0')),'Bookmark not retained');
+ await page.getByRole('button',{name:'Saved',exact:true}).click();
+ assert(await page.locator('.knowledge-card285').count()===1,'Saved reading not shown');
+ await page.evaluate(()=>{s.features262.sleep=false;render()});
+ assert(await page.locator('.knowledge-card285').count()===0,'Disabled topic visible in saved reading');
+ await page.evaluate(()=>{s.features262.sleep=true;knowledgeSaved285=false;knowledgeFilter285='all';render()});
+ await capture('stage4-knowledge');
+ // Logging: optional details, unknown fields, local save state, stale session rejection.
+ await page.evaluate(()=>{rows273('sleep')[date()]={hours:7.5,legacy:'preserve'};openMetric273('sleep');clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.locator('.log-status285').textContent()==='Saved','Confirmed tracker save status missing');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ assert(await page.locator('.logging-details285').evaluate(e=>!e.open),'Optional sleep fields expanded without recorded details');
+ await page.locator('#metricForm273 [name="hours"]').fill('8');
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8&&rows273('sleep')[date()].legacy==='preserve'),'Sleep edit lost unrelated record fields');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ await page.locator('#metricForm273 [name="hours"]').fill('9');
+ await page.evaluate(()=>epoch277++);
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8),'Stale metric edit accepted');
+ await page.evaluate(()=>{modal.close();clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ await capture('stage4-logging');
+
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const t of ['Habits','Progress','Rewards','History285','Knowledge285']){
+   await page.evaluate(t=>go(t),t);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage 4 layout overflow '+t+' '+width);
+  }
+ }
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
