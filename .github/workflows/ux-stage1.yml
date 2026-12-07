@@ -1,0 +1,33 @@
+name: Stage 1 UX evidence (isolated)
+on:
+  push:
+    branches: [feature/ux-01-foundations]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/feature/ux-01-foundations'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Capture candidate using isolated harness
+        env:
+          UX_EVIDENCE_DIR: ${{ runner.temp }}/ux-candidate
+        run: |
+          node tests/ux-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-stage1-candidate-${{ github.sha }}
+          path: ${{ runner.temp }}/ux-candidate
+          if-no-files-found: error
+          retention-days: 14
