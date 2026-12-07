@@ -86,7 +86,7 @@ if(process.env.UX_STAGE1==='1'){
  const trigger=page.getByRole('button',{name:'Switch feature',exact:true});
  await trigger.click();
  assert(await page.locator('#modal').evaluate(m=>m.open),'Feature switcher did not open');
- await page.locator('.switch-sheet281 button').filter({hasText:'Water'}).click();
+ await page.locator('.switch-sheet281 button').filter({hasText:'Hydration'}).click();
  assert(await page.evaluate(()=>tab==='Metric273'&&metric273==='hydration'),'Water navigation failed');
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
  await capture('stage1-water-switch');
@@ -190,6 +190,79 @@ if(process.env.UX_STAGE2==='1'){
    await capture('stage2-'+route.toLowerCase()+'-'+width);
   }
  }
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
+if(process.env.UX_STAGE3==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>{s.features262.fitness=true;s.features262.body=true;actOwner=account.id;actError='';acts=[{id:'synthetic-run-1',sport:'run',title:'Sample run',activity_date:date(),distance_m:5000,duration_seconds:1500},{id:'synthetic-run-2',sport:'run',title:'Earlier run',activity_date:'2020-01-01',distance_m:10000,duration_seconds:3600}];delete s.runGoal;go('Activity');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByRole('button',{name:'All time',exact:true}).click();
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('15.00')),'All-time distance incorrect');
+ await page.getByRole('button',{name:'Week',exact:true}).click();
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('5.00')),'Weekly distance incorrect');
+ assert(await page.evaluate(()=>runningGoal283()===null),'An unselected running goal became mandatory');
+ await page.evaluate(()=>{s.runGoal=25;go('Activity')});
+ assert(await page.evaluate(()=>runningGoal283()===25),'Existing goal not retained');
+ await capture('stage3-running');
+ await page.evaluate(()=>{rows273('body')[date()]={weight:82.4};openMetric273('body');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('82.4')),'Latest weight incorrect');
+ assert(await page.getByRole('button',{name:'Log weight',exact:true}).count()===1,'Missing weight logging control');
+ assert(await page.getByLabel('Trend measurement').count()===1,'Missing trend measurement selector');
+ await capture('stage3-body');
+ await page.evaluate(()=>{s.features262.hydration=true;s.features262.sleep=true;rows273('hydration')[date()]={water:1000};openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1250),'Quick hydration add incorrect');
+ assert(await page.locator('.water-status283').first().textContent()!=='Saved','Unsynced hydration shown as saved');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Hydration undo incorrect');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.locator('.water-status283').first().textContent()==='Saved','Confirmed save not shown');
+ await page.evaluate(()=>{conflict277=true;status('Cloud changed')});
+ assert(await page.locator('.water-status283').first().textContent().then(t=>t.includes('review sync')),'Conflict must override saved state');
+ await page.evaluate(()=>{conflict277=false;status('Saved to cloud')});
+ await capture('stage3-hydration');
+ await page.evaluate(()=>{rows273('sleep')[date()]={hours:7.7,bed:'22:18',wake:'06:00',quality:'Good'};openMetric273('sleep');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent()==='7h 42m','Sleep duration formatting incorrect');
+ assert(await page.locator('.sleep-details283').textContent().then(t=>t.includes('22:18')&&t.includes('06:00')&&t.includes('Good')),'Sleep details missing');
+ await capture('stage3-sleep');
+ await page.evaluate(()=>{s.features262.steps=true;s.features262.heart=true;rows273('steps')[date()]={steps:0};rows273('steps')[past(2)]={steps:6000};delete rows273('steps')[past(1)];pref273('steps').target=8000;openMetric273('steps');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.movement-studio283').textContent().then(t=>t.includes('3,000')||t.includes('3000')),'Recorded zero steps must count in average');
+ assert(await page.locator('.movement-studio283 svg').getAttribute('aria-label').then(t=>t.includes('Not logged')&&t.includes('0 steps')),'Missing days and zero steps must differ');
+ await capture('stage3-movement');
+ await page.evaluate(()=>{rows273('heart')[date()]={bpm:60};rows273('heart')[past(2)]={bpm:66};pref273('heart').target=80;openMetric273('heart');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('60')),'Latest heart rate incorrect');
+ assert(await page.locator('.heart-details283').textContent().then(t=>t.includes('63 bpm')),'Heart average incorrect');
+ assert(!(await page.locator('.metric-hero280').textContent()).includes('Personal target'),'Heart rate must not display a target');
+ await capture('stage3-heart');
+ await page.evaluate(()=>{pref273('hydration').drinkSizes283=[300,600,900];rows273('hydration')[date()]={water:1000};openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByRole('button',{name:'Add 300 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1300),'Custom hydration amount incorrect');
+ await page.getByRole('button',{name:'Remove 300 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Custom hydration subtraction incorrect');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1300),'Custom subtraction undo incorrect');
+ await page.evaluate(()=>{pref273('hydration').drinkSizes283=[250,500,750];clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ // Test legacy hydration seeded from a scheduled linked habit, and retained target/reward history.
+ await page.evaluate(()=>{let d=date();s.features262.habits=true;s.days[d]=s.days[d]||{missions:{}};s.days[d].missions.syntheticWater={id:'syntheticWater',name:'Synthetic water',unit:'mL',target:2500,value:1000,xp:0};store273().links.hydration='syntheticWater';delete rows273('hydration')[d];waterUndo283=null;openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Legacy linked total not seeded');
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1250&&s.days[date()].missions.syntheticWater.value===1250),'Hydration addition did not update linked habit');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000&&s.days[date()].missions.syntheticWater.value===1000),'Undo lost legacy linked hydration total');
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ await page.evaluate(()=>{delete store273().links.hydration;render()});
+ assert(await page.getByRole('button',{name:'Undo last adjustment',exact:true}).count()===0,'Undo remained available after changing habit link');
+ await page.evaluate(()=>{waterUndo283=null;clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const k of ['body','hydration','sleep','steps','heart']){
+   await page.evaluate(k=>openMetric273(k),k);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tracker horizontal overflow '+k+' '+width);
+   await capture('stage3-'+k+'-'+width);
+  }
+ }
+
+
+
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
 await context.close();

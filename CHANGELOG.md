@@ -1,4 +1,9 @@
 # Changelog
+## 2.8.0.1 — release integration candidate (not production released)
+- Stage 0 isolated screenshot harness integrated via PR #19; Stage 1 designs 001–006 accepted and integrated via PR #20; Stage 2 designs 007–012 accepted and integrated via PR #21 (merge c1e46dc8dd766bbb16fa8a3af9bbac6fa0d115b3; passing candidate workflow 47800872845).
+- Stage 3A draft PR #22: optional running goals and period selection; body tracker refinement; hydration vessel, custom drink sizes, guarded undo and adjacent sync feedback; sleep duration/details; weekly movement overview; resting heart rate trends. Existing records and feature IDs retained by design; final expanded tests pending as of 2026-12-08.
+- No production deployment, new database migration, real wearable import, clinical interpretation or external beta clearance. Actual device testing and exact original artwork comparison outstanding.
+
 ## 2.8.0 — internal release candidate (not merged)
 - Dedicated Appearance and Privacy & account destinations, grouped You/settings, live theme preview, enabled-feature shortcuts and quieter quote styling.
 - Existing 21 palettes, appearance preferences, security logic, health feature logic and backup/export actions retained; no new persisted state or database migration.
