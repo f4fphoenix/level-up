@@ -16,3 +16,6 @@ Founder-approved direction 2026-12-06. Implementation, evidence, security and re
 See [2.8 specification](docs/SPEC-2.8.md) and [acceptance gates](docs/ACCEPTANCE-2.8.md).
 Internal 2.8 development may proceed using synthetic data and separate branches. Do not enable unverified sensitive-data functionality or invite external users to enter sensitive information. Production database changes require separate owner approval. No security gate is waived.
 Maintain three workstreams: product, security/commercial readiness, marketing/growth. Keep confidential details in restricted project records.
+
+## UX baseline supplement — 2026-12-07
+All 32 design concepts approved; [implementation specification](docs/UX-IMPLEMENTATION-001.md) defines proposed work packages and visual gates. Retain existing release sequence and scope; exact follow-up version and allocation require owner review. No change to external beta gates or 2.9 deferrals.
