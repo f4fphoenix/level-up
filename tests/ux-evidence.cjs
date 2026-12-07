@@ -12,7 +12,7 @@ const stub=`window.supabase={createClient:()=>({auth:{onAuthStateChange:()=>({da
 const routes=['Today','Health','Profile','Settings','Appearance','Account280','Habits','Activity','Cycle','Wellbeing','Private','Progress','Rewards'];
 (async()=>{
 fs.mkdirSync(out,{recursive:true});
-const server=http.createServer((req,res)=>{const file={'/index.html':'index.html','/manifest.json':'manifest.json','/icon.png':'icon.png','/icon-512.png':'icon-512.png'}[req.url];if(req.method!=='GET'||!file){res.writeHead(404);return res.end()}res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.png')?'image/png':'application/json');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,file)))});
+const server=http.createServer((req,res)=>{const file={'/index.html':'index.html','/manifest.json':'manifest.json','/icon.png':'icon.png','/icon-512.png':'icon-512.png','/ly-mark.svg':'ly-mark.svg'}[req.url];if(req.method!=='GET'||!file){res.writeHead(404);return res.end()}res.setHeader('Content-Type',file.endsWith('.html')?'text/html; charset=utf-8':file.endsWith('.png')?'image/png':file.endsWith('.svg')?'image/svg+xml':'application/json');res.setHeader('Cache-Control','no-store');res.end(fs.readFileSync(path.join(root,file)))});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;let browser;const evidence=[],blocked=[],errors=[];
 try{
 browser=await chromium.launch({headless:true,args:['--disable-background-networking','--disable-sync','--no-proxy-server']});
@@ -29,6 +29,34 @@ await capture('029-login-before');
 await page.evaluate(()=>{s=fresh();s.features262=Object.fromEntries(modules262.map(([k])=>[k,true]));s.features262.social=false;s.assessment={};s.releaseSeen274='2.7.6';s.theme='original';s.content276={quotes:false,facts:false,tone:'off',offset:0,favourites:[],custom:''};account={id:'00000000-0000-4000-8000-000000000001',email:'synthetic@example.invalid'};profile={display_name:'Sample user',username:'sample',bio:''};ready=true;releasePending274=false;actOwner=account.id;acts=[];loadActivities=()=>{};loadSocial=()=>{};queueScore26=()=>{};updateScore=()=>{};tab='Today';saved=JSON.stringify(s);render();clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 for(const name of routes){const ok=await page.evaluate(t=>{if(!allowed262(t))return false;go(t);clearTimeout(timer);timer=null;saved=JSON.stringify(s);return true},name);if(!ok)continue;await capture(name.toLowerCase()+'-before')}
 for(const key of ['body','hydration','sleep','steps','heart']){await page.evaluate(k=>{openMetric273(k);clearTimeout(timer);timer=null;saved=JSON.stringify(s)},key);await capture(key+'-before')}
+if(process.env.UX_STAGE1==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>go('Appearance'));
+ assert(await page.locator('.gallery281 button').count()===21,'Expected all 21 themes');
+ const themeNames=await page.evaluate(()=>themes.slice());
+ for(const theme of themeNames){
+  await page.evaluate(t=>chooseTheme(t),theme);
+  assert(await page.locator('html').getAttribute('data-theme')===theme.toLowerCase(),'Theme failed: '+theme);
+  assert(await page.locator('.gallery281 button[aria-pressed=true]').count()===1,'Theme selection failed: '+theme);
+ }
+ await page.evaluate(()=>{chooseTheme('Original');go('Today')});
+ for(const width of [320,360,390,430]){
+  await page.setViewportSize({width,height:844});
+  const nav=await page.locator('#nav').boundingBox();
+  assert(nav&&nav.x>=-1&&nav.x+nav.width<=width+1,'Navigation exceeds viewport: '+width);
+  const controls=await page.locator('#nav button').evaluateAll(bs=>bs.map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height,label:b.getAttribute('aria-label')})));
+  assert(controls.every(b=>b.w>=43&&b.h>=43&&b.label),'Navigation touch target or label: '+width);
+  await capture('stage1-nav-'+width);
+ }
+ await page.setViewportSize({width:390,height:844});
+ const trigger=page.getByRole('button',{name:'Switch feature',exact:true});
+ await trigger.click();
+ assert(await page.locator('#modal').evaluate(m=>m.open),'Feature switcher did not open');
+ await page.locator('.switch-sheet281 button').filter({hasText:'Water'}).click();
+ assert(await page.evaluate(()=>tab==='Metric273'&&metric273==='hydration'),'Water navigation failed');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await capture('stage1-water-switch');
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
