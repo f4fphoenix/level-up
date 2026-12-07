@@ -34,7 +34,7 @@ Scope approval is not implementation, testing or deployment. Retain parked ideas
 | P21 | Automated training plans | Medium | Parked pending validation |
 | P22 | Custom challenges including 75 Hard-style routines | Medium | Parked; safety and scope review |
 | P23 | Hydration correction and removal | High | 2.8.0 implemented and synthetic-tested; touch verification pending |
-| P24 | Optional manual day completion and midnight rollover behaviour | Medium | Parked; requirements review |
+| P24 | Optional manual day completion and midnight rollover behaviour | Medium | Initial implementation in stacked PR #29; final verification and real-device rollover outstanding |
 | P25 | Improve quote placement and easy switching between features | High | 2.8.0 first styling/navigation candidate; usability verification pending |
 | P26 | Smart Import: optional file/text import, source mapping, preview, duplicate and conflict review, explicit save and provenance | High | 2.8.0 fictional CSV preview only; real imports gated on validation, privacy and security; screenshots and integrations remain proposed |
 | M04 | Ethical sponsorships and partnerships | Medium | Future; restricted commercial planning |
@@ -52,3 +52,9 @@ No automatic sensitive-data sharing. Detailed security and commercial work belon
 | P32 | Optional rotating schedules, multiple routines and linked habits | Medium | Future scope/compatibility review |
 | P33 | Optional calendar integration, additional auth, digital collectibles and partner benefits | Medium | Parked; security/commercial gates |
 Existing P22/P24/P26 retain challenge, day completion and smart import scope; no implementation implied. See [register](docs/DESIGN-APPROVAL-REGISTER.md).
+
+## Stage 4 acceptance checkpoint — 2026-12-08
+- Stage 3B founder approved and merged via PR #26 at 71b56051bffff4b3075b11e6424cec8e7305602d; final exact-head workflow 47903861796 passed. Initial designs 019–021 and partial 026 accepted, not production deployed.
+- Stage 4 original PR #27 superseded (do not merge). Reconciled draft PR #28 at 1b794af9f5f7b6dcd43bd7f215e8ae2d5d4a6637 passed workflow 47923933478; screenshot artifact 16106318735. Initial 023–028 implementations and synthetic regression checks passed; founder acceptance pending.
+- Separate stacked PR #29 implements date-keyed reversible day wrap-up and habit skip/restore, independent of existing XP and credits, and foreground rollover checks. Candidate 2b9dbed810b6de39c281652459564825958823ef; workflow 47924476256 not yet verified complete.
+- Outstanding: continuous date navigation parity, broader activity history, goal-linked rewards and safe redemption corrections, editorial art and reviewed content, universal undo, real screenshot import, true clock-transition and physical iOS tests, exact reference artwork, staging, live persistence, and external beta security. Retain all backlog items. No production or database changes approved. 022 remains deferred to 2.9.
