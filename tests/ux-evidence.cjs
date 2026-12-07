@@ -22,7 +22,7 @@ const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e))
 // Prove request interception using a reserved, non-production destination.
 const probe=await page.evaluate(async()=>{try{await fetch('https://evidence-probe.invalid/blocked',{method:'POST',body:'synthetic'});return false}catch{return true}});
 if(!probe||!blocked.some(x=>x.origin==='https://evidence-probe.invalid'&&x.method==='POST'))throw Error('Outbound interception probe failed');
-const capture=async(name)=>{const file=name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled',fullPage:true});evidence.push({file,viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme'),fixture:fixtureId,commit,blob,browser:browser.version()})};
+const capture=async(name)=>{await page.evaluate(()=>{window.scrollTo(0,0);const app=document.getElementById('app');if(app)app.scrollTop=0;const main=document.querySelector('main');if(main)main.scrollTop=0});const file=name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled',fullPage:true});evidence.push({file,viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme'),fixture:fixtureId,commit,blob,browser:browser.version()})};
 await capture('029-login-before');
 // Test-only in-memory fixture, after real boot has rendered auth. No app source edits.
 // Stub network and persistence side effects; retain real view and interaction handlers.
@@ -482,9 +482,13 @@ if(process.env.UX_STAGE5==='1'){
  await capture('stage5-zero-features');
  await page.evaluate(()=>{clearTimeout(timer);timer=null;authScreen('','login')});
  assert(await page.locator('.welcome287').count()===1,'Brand welcome missing');
+ assert(await page.locator('.welcome-features287 span').count()===4,'Welcome feature tiles missing');
+ assert(await page.getByRole('button',{name:'Log in',exact:true}).count()===1,'Redundant login button');
  await capture('stage5-welcome');
  await page.evaluate(()=>authScreen('Synthetic reset message','reset'));
  assert(await page.locator('#authform input[name=email]').count()===1&&await page.locator('#authform input[name=password]').count()===0,'Reset form changed');
+ assert(await page.getByRole('button',{name:'Back to log in',exact:true}).count()===1,'Reset back navigation missing');
+ assert(await page.getByRole('button',{name:'Forgot password?',exact:true}).count()===0,'Redundant reset navigation');
  await capture('stage5-reset');
 }
 await context.close();
