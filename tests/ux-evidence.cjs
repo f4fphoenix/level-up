@@ -241,6 +241,26 @@ if(process.env.UX_STAGE3==='1'){
  await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
  assert(await page.evaluate(()=>waterTotal280()===1300),'Custom subtraction undo incorrect');
  await page.evaluate(()=>{pref273('hydration').drinkSizes283=[250,500,750];clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ // Test legacy hydration seeded from a scheduled linked habit, and retained target/reward history.
+ await page.evaluate(()=>{let d=date();s.features262.habits=true;s.days[d]=s.days[d]||{missions:{}};s.days[d].missions.syntheticWater={id:'syntheticWater',name:'Synthetic water',unit:'mL',target:2500,value:1000,xp:0};store273().links.hydration='syntheticWater';delete rows273('hydration')[d];waterUndo283=null;openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Legacy linked total not seeded');
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1250&&s.days[date()].missions.syntheticWater.value===1250),'Hydration addition did not update linked habit');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000&&s.days[date()].missions.syntheticWater.value===1000),'Undo lost legacy linked hydration total');
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ await page.evaluate(()=>{delete store273().links.hydration;render()});
+ assert(await page.getByRole('button',{name:'Undo last adjustment',exact:true}).count()===0,'Undo remained available after changing habit link');
+ await page.evaluate(()=>{waterUndo283=null;clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const k of ['body','hydration','sleep','steps','heart']){
+   await page.evaluate(k=>openMetric273(k),k);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Tracker horizontal overflow '+k+' '+width);
+   await capture('stage3-'+k+'-'+width);
+  }
+ }
+
 
 
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
