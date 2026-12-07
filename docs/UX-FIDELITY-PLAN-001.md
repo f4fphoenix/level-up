@@ -68,3 +68,6 @@ Rollback: revert approved client commit, preserve existing data; if new state ke
 - Isolated screenshot harness must be demonstrated before visual implementation acceptance.
 - Real import provider/storage/consent/retention, extra health data, auth, social photo/moderation and commercial scope require separate gates; not implicitly approved by design.
 - PR #17 merged; PR #18 retargeted to main and remains a documentation-only draft. No application, database, production or deployment modifications.
+
+## Execution checkpoint — 2026-12-08
+Historical baseline above retained. PR #19 merged; PR #20 and #21 integrated into release/2.8.0.1, with Stage 2 merge c1e46dc8dd766bbb16fa8a3af9bbac6fa0d115b3. Stage 3A proceeds in draft PR #22, feature/ux-03a-trackers. Final expanded acceptance and screenshot review pending. Original artwork, actual iPhone testing, preview environment and security clearance remain open. No production merge authorised.
