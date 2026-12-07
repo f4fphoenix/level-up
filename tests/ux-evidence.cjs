@@ -19,6 +19,9 @@ browser=await chromium.launch({headless:true,args:['--disable-background-network
 const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,timezoneId:'Australia/Sydney',locale:'en-AU',serviceWorkers:'block'});
 await context.route('**/*',async route=>{const req=route.request(),u=new URL(req.url());if(u.origin===origin&&req.method()==='GET')return route.continue();if(req.url()==='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js'&&req.method()==='GET')return route.fulfill({contentType:'application/javascript',body:stub});blocked.push({method:req.method(),origin:u.origin});return route.abort('blockedbyclient')});
 const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e)));await page.goto(origin+'/index.html');await page.locator('#authform').waitFor();
+// Prove request interception using a reserved, non-production destination.
+const probe=await page.evaluate(async()=>{try{await fetch('https://evidence-probe.invalid/blocked',{method:'POST',body:'synthetic'});return false}catch{return true}});
+if(!probe||!blocked.some(x=>x.origin==='https://evidence-probe.invalid'&&x.method==='POST'))throw Error('Outbound interception probe failed');
 const capture=async(name)=>{const file=name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled',fullPage:true});evidence.push({file,viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme'),fixture:fixtureId,commit,blob,browser:browser.version()})};
 await capture('029-login-before');
 // Test-only in-memory fixture, after real boot has rendered auth. No app source edits.
@@ -27,6 +30,6 @@ await page.evaluate(()=>{s=fresh();s.features262=Object.fromEntries(modules262.m
 for(const name of routes){const ok=await page.evaluate(t=>{if(!allowed262(t))return false;go(t);return true},name);if(!ok)continue;await capture(name.toLowerCase()+'-before')}
 for(const key of ['body','hydration','sleep','steps','heart']){await page.evaluate(k=>openMetric273(k),key);await capture(key+'-before')}
 await context.close();
-if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));
+if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
 })().catch(e=>{console.error(e);process.exitCode=1});
