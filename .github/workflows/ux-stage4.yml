@@ -1,0 +1,43 @@
+name: Stage 4 UX evidence (isolated)
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [release/2.8.0.1]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [feature/ux-04-integrated]
+permissions:
+  contents: read
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/feature/ux-04-integrated' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/ux-04-integrated')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Capture candidate using isolated harness
+        env:
+          UX_STAGE1: '1'
+          UX_STAGE2: '1'
+          UX_STAGE3: '1'
+          UX_STAGE3B: '1'
+          UX_STAGE4: '1'
+          UX_EVIDENCE_DIR: ${{ runner.temp }}/ux-candidate
+        run: |
+          node tests/ux-evidence.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ux-stage4-candidate-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/ux-candidate
+          if-no-files-found: error
+          retention-days: 14
