@@ -9,7 +9,7 @@ permissions:
 jobs:
   baseline:
     if: github.ref == 'refs/heads/feature/ux-00-evidence'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
