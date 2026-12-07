@@ -192,6 +192,24 @@ if(process.env.UX_STAGE2==='1'){
  }
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
+if(process.env.UX_STAGE3==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>{s.features262.fitness=true;s.features262.body=true;actOwner=account.id;actError='';acts=[{id:'synthetic-run-1',sport:'run',title:'Sample run',activity_date:date(),distance_m:5000,duration_seconds:1500},{id:'synthetic-run-2',sport:'run',title:'Earlier run',activity_date:'2020-01-01',distance_m:10000,duration_seconds:3600}];delete s.runGoal;go('Activity');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByRole('button',{name:'All time',exact:true}).click();
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('15.00')),'All-time distance incorrect');
+ await page.getByRole('button',{name:'Week',exact:true}).click();
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('5.00')),'Weekly distance incorrect');
+ assert(await page.evaluate(()=>runningGoal283()===null),'An unselected running goal became mandatory');
+ await page.evaluate(()=>{s.runGoal=25;go('Activity')});
+ assert(await page.evaluate(()=>runningGoal283()===25),'Existing goal not retained');
+ await capture('stage3-running');
+ await page.evaluate(()=>{rows273('body')[date()]={weight:82.4};openMetric273('body');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent().then(t=>t.includes('82.4')),'Latest weight incorrect');
+ assert(await page.getByRole('button',{name:'Log weight',exact:true}).count()===1,'Missing weight logging control');
+ assert(await page.getByLabel('Trend measurement').count()===1,'Missing trend measurement selector');
+ await capture('stage3-body');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
