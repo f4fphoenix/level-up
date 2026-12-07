@@ -34,6 +34,27 @@ if(process.env.UX_STAGE1==='1'){
  await page.evaluate(()=>go('Appearance'));
  assert(await page.locator('.gallery281 button').count()===21,'Expected all 21 themes');
  const themeNames=await page.evaluate(()=>themes.slice());
+ const originalAppearance=await page.evaluate(()=>JSON.stringify(appearance275()));
+ for(const [key,values] of Object.entries({card:['soft','rounded','minimal'],density:['standard','compact','spacious'],text:['standard','large'],motion:['standard','reduced']})){
+  for(const value of values){
+   await page.evaluate(([k,v])=>setAppearance275(k,v),[key,value]);
+   assert(await page.locator('html').getAttribute('data-'+key+'275')===value,'Appearance preference failed: '+key+'='+value);
+  }
+ }
+ await page.evaluate(()=>setAppearance275('accent','#ff8800'));
+ assert(await page.evaluate(()=>appearance275().accent==='#ff8800'),'Custom accent not retained');
+ await page.evaluate(()=>{go('Today');go('Appearance')});
+ assert(await page.evaluate(()=>appearance275().accent==='#ff8800'),'Custom accent lost during navigation');
+ for(const group of ['Natural','Soft','Dark','Minimal']){
+  await page.evaluate(g=>filterThemes281(g),group);
+  const expected=await page.evaluate(g=>themes.filter(t=>themePalettes264[t][5]===g).length,group);
+  assert(await page.locator('.gallery281 button').count()===expected,'Theme filter failed: '+group);
+ }
+ await page.evaluate(()=>{resetAppearance275();filterThemes281('All')});
+ assert(await page.evaluate(()=>Object.keys(appearance275()).length===0),'Appearance reset failed');
+ await page.evaluate(a=>{s.appearance275=JSON.parse(a);render();clearTimeout(timer);timer=null;saved=JSON.stringify(s)},originalAppearance);
+ await capture('stage1-appearance');
+
  for(const theme of themeNames){
   await page.evaluate(t=>chooseTheme(t),theme);
   assert(await page.locator('html').getAttribute('data-theme')===theme.toLowerCase(),'Theme failed: '+theme);
