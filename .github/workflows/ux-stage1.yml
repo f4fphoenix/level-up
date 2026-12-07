@@ -21,6 +21,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Capture candidate using isolated harness
         env:
+          UX_STAGE1: '1'
           UX_EVIDENCE_DIR: ${{ runner.temp }}/ux-candidate
         run: |
           node tests/ux-evidence.cjs
