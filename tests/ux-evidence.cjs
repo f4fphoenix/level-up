@@ -119,7 +119,7 @@ if(process.env.UX_STAGE2==='1'){
  assert(await page.locator('.feature-card282').count()===12,'Expected twelve existing feature choices');
  assert(await page.locator('#features262 select[name="primary270"]').count()===0,'Focus must be separate from feature review');
  await capture('stage2-my-features');
- for(const box of await page.locator('#features262 input[name="module"]:checked').all())await box.uncheck();
+ for(const box of await page.locator('#features262 input[name="module"]').all())if(await box.isChecked())await box.uncheck();
  await page.locator('#features262 button.primary').click();
  assert(await page.evaluate(()=>tab==='Profile'&&!modules262.some(([k])=>features262()[k])),'Zero-feature mode did not reach personal profile');
  assert(await page.locator('#nav button').count()===1,'Zero-feature navigation should expose only You');
