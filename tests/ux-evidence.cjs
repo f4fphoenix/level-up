@@ -265,6 +265,63 @@ if(process.env.UX_STAGE3==='1'){
 
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
+if(process.env.UX_STAGE3B==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{s.features262.cycle=true;s.features262.wellbeing=true;s.features262.private=true;let c=cycleState26();c.enabled=true;c.setup263=true;c.view263='calendar';c.logs[past(2)]={mood:'Calm',energy:'Low',symptoms:['Cramps'],notes:'Synthetic cycle note'};selectedCycle26=date();monthCycle26=date().slice(0,7);go('Cycle');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const previous=await page.evaluate(()=>past(2));
+ const cycleBefore=await page.evaluate(()=>JSON.stringify(cycleState26()));
+ await page.locator('.date-strip284 button').filter({has:page.locator('b')}).evaluateAll(()=>{});
+ await page.locator('.date-strip284 button[onclick*="'+previous+'"]').click();
+ assert(await page.evaluate(d=>selectedCycle26===d,previous),'Cycle date selection incorrect');
+ assert(await page.locator('.cycle-journal284').textContent().then(t=>t.includes('Calm')&&t.includes('Cramps')&&t.includes('Private note recorded')&&!t.includes('Synthetic cycle note')),'Cycle journal must show selected observations but not note contents');
+ assert(await page.evaluate(()=>JSON.stringify(cycleState26()))===cycleBefore,'Cycle date navigation changed records or preferences');
+ assert(await page.getByRole('button',{name:'Previous week',exact:true}).count()===0,'Cycle week arrows visible');
+ await capture('stage3b-cycle-journal');
+ await page.locator('.cycle-history284 summary').click();
+ assert(await page.locator('.calendar266').first().isVisible(),'Cycle month calendar unavailable');
+ await page.getByRole('button',{name:'Year',exact:true}).click();
+ assert(await page.locator('.year266').isVisible(),'Cycle year calendar unavailable');
+ await page.getByRole('button',{name:'Timeline',exact:true}).click();
+ await page.getByRole('button',{name:'Month',exact:true}).click();
+ await page.evaluate(()=>{chooseDate284('cycle',addDays26(date(),2));clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.cycle-journal284 button').count()===0,'Future cycle date can be edited');
+ await page.evaluate(()=>{s.wellbeing262={[past(2)]:{mood:'Calm',energy:'Low',legacy:'preserve'}};wellbeingDate284='';go('Wellbeing');chooseDate284('wellbeing',past(2));clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByRole('button',{name:'Good',exact:true}).click();
+ assert(await page.evaluate(()=>s.wellbeing262[past(2)].mood==='Good'&&!s.wellbeing262[date()]&&s.wellbeing262[past(2)].legacy==='preserve'),'Wellbeing historical quick log changed wrong date or lost field');
+ await page.getByRole('button',{name:'More check-in details',exact:true}).click();
+ await page.locator('#wb273 select[name="stress"]').selectOption('Low');
+ await page.locator('#wb273 select[name="rest"]').selectOption('Well rested');
+ await page.locator('#wb273 textarea[name="notes"]').fill('Synthetic wellbeing note');
+ await page.locator('#wb273 button.primary').click();
+ assert(await page.evaluate(()=>s.wellbeing262[past(2)].notes==='Synthetic wellbeing note'&&s.wellbeing262[past(2)].stress==='Low'&&s.wellbeing262[past(2)].legacy==='preserve'),'Wellbeing optional details not retained');
+ assert(!(await page.locator('#app').textContent()).includes('Synthetic wellbeing note'),'Private journal text displayed by default');
+ await capture('stage3b-wellbeing');
+ await page.evaluate(()=>{s.privateGoals=[{id:'synthetic-journey',name:'Sample journey',template:'custom',active:true,created:past(20),logs:{[past(3)]:'yes'}}];privateDate284='';go('Private');chooseDate284('private',past(2));clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const scoreBefore=await page.evaluate(()=>JSON.stringify({xp:xp(),balance:balance(),days:s.days}));
+ await page.getByRole('button',{name:'Not today',exact:true}).click();
+ assert(await page.evaluate(()=>s.privateGoals[0].logs[past(2)]==='no'&&s.privateGoals[0].logs[past(3)]==='yes'&&!s.privateGoals[0].logs[date()]),'Private check-in wrong date or lost history');
+ assert(await page.evaluate(()=>JSON.stringify({xp:xp(),balance:balance(),days:s.days}))===scoreBefore,'Private check-in changed public score or routine');
+ await page.getByRole('button',{name:'Personal journey settings',exact:true}).click();
+ await page.locator('#journeyPrefs284 input[name="elapsed"]').check();
+ await page.locator('#journeyPrefs284 input[name="streak"]').uncheck();
+ await page.locator('#journeyPrefs284 textarea[name="reason"]').fill('Synthetic reason');
+ await page.locator('#journeyPrefs284 textarea[name="plan"]').fill('Synthetic support plan');
+ await page.locator('#journeyPrefs284 button.primary').click();
+ assert(await page.locator('#app').textContent().then(t=>t.includes('20 days since starting')),'Elapsed journey counter incorrect');
+ assert(await page.evaluate(()=>!goalPrefs276(s.privateGoals[0]).streak&&goalPrefs276(s.privateGoals[0]).plan==='Synthetic support plan'),'Journey preferences not retained');
+ await capture('stage3b-private');
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const t of ['Cycle','Wellbeing','Private']){
+   await page.evaluate(t=>go(t),t);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Personal tracker overflow '+t+' '+width);
+   assert(await page.locator('.date-strip284').evaluate(e=>e.scrollWidth>e.clientWidth),'Date strip not horizontally scrollable');
+   await capture('stage3b-'+t.toLowerCase()+'-'+width);
+  }
+ }
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
