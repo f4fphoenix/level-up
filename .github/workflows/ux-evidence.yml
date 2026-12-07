@@ -1,0 +1,36 @@
+name: UX evidence (isolated, no deployment)
+on:
+  push:
+    branches:
+      - feature/ux-00-evidence
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: github.ref == 'refs/heads/feature/ux-00-evidence'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated test dependencies
+        run: |
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Run exact checked-out source locally
+        env:
+          UX_EVIDENCE_DIR: ${{ runner.temp }}/ux-evidence
+        run: node tests/ux-evidence.cjs
+      - name: Upload synthetic screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux-baseline-${{ github.sha }}
+          path: ${{ runner.temp }}/ux-evidence
+          if-no-files-found: error
+          retention-days: 14
