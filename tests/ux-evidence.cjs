@@ -30,6 +30,19 @@ await page.evaluate(()=>{s=fresh();s.features262=Object.fromEntries(modules262.m
 for(const name of routes){const ok=await page.evaluate(t=>{if(!allowed262(t))return false;go(t);clearTimeout(timer);timer=null;saved=JSON.stringify(s);return true},name);if(!ok)continue;await capture(name.toLowerCase()+'-before')}
 for(const key of ['body','hydration','sleep','steps','heart']){await page.evaluate(k=>{openMetric273(k);clearTimeout(timer);timer=null;saved=JSON.stringify(s)},key);await capture(key+'-before')}
 if(process.env.UX_STAGE1==='1'){
+ const icons=await page.evaluate(async()=>{
+  const manifest=await (await fetch('/manifest.json')).json();
+  return Promise.all(manifest.icons.map(async entry=>{
+   const img=new Image();img.src=entry.src;await img.decode();
+   return {src:entry.src,width:img.naturalWidth,height:img.naturalHeight};
+  }));
+ });
+ for(const [src,size] of [['icon.png',192],['icon-512.png',512]]){
+  const icon=icons.find(i=>i.src===src);
+  if(!icon||icon.width!==size||icon.height!==size)throw Error('Invalid installation icon: '+src);
+ }
+ if(!icons.some(i=>i.src==='ly-mark.svg'&&i.width>0))throw Error('SVG manifest icon missing');
+
  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
  await page.evaluate(()=>go('Appearance'));
  assert(await page.locator('.gallery281 button').count()===21,'Expected all 21 themes');
