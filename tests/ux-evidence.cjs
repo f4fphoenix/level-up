@@ -86,7 +86,7 @@ if(process.env.UX_STAGE1==='1'){
  const trigger=page.getByRole('button',{name:'Switch feature',exact:true});
  await trigger.click();
  assert(await page.locator('#modal').evaluate(m=>m.open),'Feature switcher did not open');
- await page.locator('.switch-sheet281 button').filter({hasText:'Water'}).click();
+ await page.locator('.switch-sheet281 button').filter({hasText:'Hydration'}).click();
  assert(await page.evaluate(()=>tab==='Metric273'&&metric273==='hydration'),'Water navigation failed');
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
  await capture('stage1-water-switch');
@@ -208,6 +208,23 @@ if(process.env.UX_STAGE3==='1'){
  assert(await page.getByRole('button',{name:'Log weight',exact:true}).count()===1,'Missing weight logging control');
  assert(await page.getByLabel('Trend measurement').count()===1,'Missing trend measurement selector');
  await capture('stage3-body');
+ await page.evaluate(()=>{s.features262.hydration=true;s.features262.sleep=true;rows273('hydration')[date()]={water:1000};openMetric273('hydration');clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ await page.getByRole('button',{name:'Add 250 mL water',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1250),'Quick hydration add incorrect');
+ assert(await page.locator('.water-status283').first().textContent()!=='Saved','Unsynced hydration shown as saved');
+ await page.getByRole('button',{name:'Undo last adjustment',exact:true}).click();
+ assert(await page.evaluate(()=>waterTotal280()===1000),'Hydration undo incorrect');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.locator('.water-status283').first().textContent()==='Saved','Confirmed save not shown');
+ await page.evaluate(()=>{conflict277=true;status('Cloud changed')});
+ assert(await page.locator('.water-status283').first().textContent().then(t=>t.includes('review sync')),'Conflict must override saved state');
+ await page.evaluate(()=>{conflict277=false;status('Saved to cloud')});
+ await capture('stage3-hydration');
+ await page.evaluate(()=>{rows273('sleep')[date()]={hours:7.7,bed:'22:18',wake:'06:00',quality:'Good'};openMetric273('sleep');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.metric-hero280 h1').textContent()==='7h 42m','Sleep duration formatting incorrect');
+ assert(await page.locator('.sleep-details283').textContent().then(t=>t.includes('22:18')&&t.includes('06:00')&&t.includes('Good')),'Sleep details missing');
+ await capture('stage3-sleep');
+
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
 await context.close();
