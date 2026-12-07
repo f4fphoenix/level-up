@@ -71,3 +71,6 @@ Rollback: revert approved client commit, preserve existing data; if new state ke
 
 ## Execution checkpoint — 2026-12-08
 Historical baseline above retained. PR #19 merged; PR #20 and #21 integrated into release/2.8.0.1, with Stage 2 merge c1e46dc8dd766bbb16fa8a3af9bbac6fa0d115b3. Stage 3A proceeds in draft PR #22, feature/ux-03a-trackers. Final expanded acceptance and screenshot review pending. Original artwork, actual iPhone testing, preview environment and security clearance remain open. No production merge authorised.
+
+## Stage 3B reconciliation — 2026-12-08
+Stage 3A (013–018) founder-approved and integrated by PR #22, merge 3d8ed235e5345834f2d04f084824bbcb7876d894, final workflow 47893582120 passed. Stage 3B draft PR #26 contains 019–021 initial implementations and the shared sliding date component (partial 026); refined candidate 101e834b3e1bb60eb9756941da9571af720537e2 passed isolated workflow 47896997614. Expanded emotion, backup representation, stale-session and calendar tests committed at 2f5e825653172ecfea2d514280c2171fd4770da9; results not yet verified. Full 026 History Studio, continuous date navigation fidelity, additional recovery authentication, exact artwork comparison, physical device, live cloud and external beta security gates remain outstanding. No production deployment or database changes authorised.

@@ -1,7 +1,7 @@
 # Changelog
 ## 2.8.0.1 — release integration candidate (not production released)
 - Stage 0 isolated screenshot harness integrated via PR #19; Stage 1 designs 001–006 accepted and integrated via PR #20; Stage 2 designs 007–012 accepted and integrated via PR #21 (merge c1e46dc8dd766bbb16fa8a3af9bbac6fa0d115b3; passing candidate workflow 47800872845).
-- Stage 3A draft PR #22: optional running goals and period selection; body tracker refinement; hydration vessel, custom drink sizes, guarded undo and adjacent sync feedback; sleep duration/details; weekly movement overview; resting heart rate trends. Existing records and feature IDs retained by design; final expanded tests pending as of 2026-12-08.
+- Stage 3A integrated PR #22: optional running goals and period selection; body tracker refinement; hydration vessel, custom drink sizes, guarded undo and adjacent sync feedback; sleep duration/details; weekly movement overview; resting heart rate trends. Existing records and feature IDs retained by design; final expanded tests passed (workflow 47893582120).
 - No production deployment, new database migration, real wearable import, clinical interpretation or external beta clearance. Actual device testing and exact original artwork comparison outstanding.
 
 ## 2.8.0 — internal release candidate (not merged)
@@ -47,3 +47,6 @@ Historical summaries are not a new test or deployment claim.
 ## Design baseline 1.0 — 2026-12-07 (documentation only)
 - Founder approved 32/32 concept packages, including amended cycle/history date navigation and quiet motion A.
 - Master register and implementation specification prepared; existing roadmap and security/clinical gates retained. No application code, data, tests or deployment changed by this documentation update.
+
+## Stage 3B reconciliation — 2026-12-08
+Stage 3A (013–018) founder-approved and integrated by PR #22, merge 3d8ed235e5345834f2d04f084824bbcb7876d894, final workflow 47893582120 passed. Stage 3B draft PR #26 contains 019–021 initial implementations and the shared sliding date component (partial 026); refined candidate 101e834b3e1bb60eb9756941da9571af720537e2 passed isolated workflow 47896997614. Expanded emotion, backup representation, stale-session and calendar tests committed at 2f5e825653172ecfea2d514280c2171fd4770da9; results not yet verified. Full 026 History Studio, continuous date navigation fidelity, additional recovery authentication, exact artwork comparison, physical device, live cloud and external beta security gates remain outstanding. No production deployment or database changes authorised.
