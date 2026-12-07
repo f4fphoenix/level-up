@@ -311,6 +311,26 @@ if(process.env.UX_STAGE3B==='1'){
  assert(await page.locator('#app').textContent().then(t=>t.includes('20 days since starting')),'Elapsed journey counter incorrect');
  assert(await page.evaluate(()=>!goalPrefs276(s.privateGoals[0]).streak&&goalPrefs276(s.privateGoals[0]).plan==='Synthetic support plan'),'Journey preferences not retained');
  await capture('stage3b-private');
+ // Verify optional emotions survive the normal editor and JSON backup representation.
+ await page.evaluate(()=>{go('Wellbeing');chooseDate284('wellbeing',past(2))});
+ await page.getByRole('button',{name:'More check-in details',exact:true}).click();
+ await page.locator('#wb273 input[name="emotion"][value="Hopeful"]').check();
+ await page.locator('#wb273 input[name="emotion"][value="Grateful"]').check();
+ await page.locator('#wb273 button.primary').click();
+ assert(await page.evaluate(()=>{let b=JSON.parse(JSON.stringify(s));return b.wellbeing262[past(2)].emotions.join(',')==='Hopeful,Grateful'&&b.wellbeing262[past(2)].notes==='Synthetic wellbeing note'&&b.privateGoals[0].support276.plan==='Synthetic support plan'&&b.cycle26.logs[past(2)].notes==='Synthetic cycle note'}),'Personal fields lost in backup representation');
+ // Simulate a stale modal callback without touching real auth or cloud.
+ await page.getByRole('button',{name:'More check-in details',exact:true}).click();
+ await page.locator('#wb273 textarea[name="notes"]').fill('Stale synthetic edit');
+ await page.evaluate(()=>{epoch277++});
+ await page.locator('#wb273 button.primary').click();
+ assert(await page.evaluate(()=>s.wellbeing262[past(2)].notes==='Synthetic wellbeing note'),'Stale wellbeing modal wrote after epoch change');
+ await page.evaluate(()=>{modal.close();go('Cycle');chooseDate284('cycle',past(2))});
+ await page.locator('.cycle-history284 summary').evaluate(e=>{if(!e.parentElement.open)e.click()});
+ await page.getByRole('button',{name:'Year',exact:true}).click();
+ await page.getByRole('button',{name:'Month',exact:true}).click();
+ assert(await page.locator('.calendar266').first().isVisible(),'Month view collapsed after changing from year');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ 
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
   for(const t of ['Cycle','Wellbeing','Private']){
