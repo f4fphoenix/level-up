@@ -1,14 +1,14 @@
 # LY-UX-PLAN-001 — approved design reconciliation and implementation sequence
-Revision 1.0 | 2026-12-07 | Proposed engineering sequence, not release approval
+Revision 1.1 | 2026-12-07 | Owner approved 2.8.0.1 and implementation sequence; not merge or release approval
 
 ## Reviewed baseline
-- PR #17 (draft, open): head ef98cd2b4edf75c5f21b7ca70b2234b12c8d6314; base e8651772bf216f9adcabec6a91c5b0202b6ad726. Six documentation files only. Read DESIGN-APPROVAL-REGISTER.md and UX-IMPLEMENTATION-001.md in full, including amendments.
+- PR #17 (merged by owner; merge b8c556e8831e8d3f26d73641e26938b63a4541fb): head ef98cd2b4edf75c5f21b7ca70b2234b12c8d6314; base e8651772bf216f9adcabec6a91c5b0202b6ad726. Six documentation files only. Read DESIGN-APPROVAL-REGISTER.md and UX-IMPLEMENTATION-001.md in full, including amendments.
 - PR #15 merged by owner; head 8ab55baa0259ec4bee7c14c38cf85d0a20512f6e. Main index.html blob e31a682624fa4b6f84a443fa0db29b19a3a02935 is identical to PR #15 candidate. Live deployment not verified. Earlier synthetic results (127 checks; 168 calculated contrast pairs) do not establish approved visual fidelity.
 - Existing main ROADMAP/BACKLOG reviewed; PR #17 adds P27–P33 and retains existing release sequence. No approved concept is considered implemented in full or visually accepted.
 - Actual approved concept image files, final monogram vector and font/license evidence are not in the six changed PR files. Text specifications are authoritative but not sufficient for exact image matching. Recover and index approved original images and amendments before claiming fidelity; no recreated mockup substituted. Inspect original icon pixels before asset replacement.
 
 ## Package-by-package source reconciliation
-All 32 concept approvals retained. Status below is source assessment, not browser verification or implementation acceptance. V = visual follow-up proposed 2.8.0.x, E = evidence-gated 2.8.1, Q = 2.8.3 quality, S = 2.9 social, F = separately gated future scope. All allocations proposed for founder review.
+All 32 concept approvals retained. Status below is source assessment, not browser verification or implementation acceptance. V = approved visual follow-up 2.8.0.1, E = evidence-gated 2.8.1, Q = 2.8.3 quality, S = 2.9 social, F = separately gated future scope. Owner approved sequence and release numbering; separate gated expansions remain subject to their existing gates.
 | ID / option | Current source / gap | Work / release |
 |---|---|---|
 | 001 B | Existing wordmark SVG; manifest icon.png/icon-512.png and apple-touch-icon; verify actual artwork; no approved ly. asset verified | W1 brand assets V |
@@ -51,7 +51,7 @@ All 32 concept approvals retained. Status below is source assessment, not browse
 4. W3 feature/ux-03a-trackers (013–018), feature/ux-03b-date-journal (019–021, 026 strip): reuse data adapters, preserve edit/history; implement visual portions on existing data; no fake readings. DateStrip before journal, no arrows or added calendar container; secondary calendar/year retained. Optional new medical measurements/BMI/content require E review and separate PRs. No screenshot upload to production.
 5. W4 feature/ux-04-history-logging (023–028, 007 completion): timeline/history, essential rewards, routines, reversible day completion, sheets/undo and import preview. Separate logic-changing PR for completion/reopen and rollover; preserve recorded values and redeemed balances. 022 remains 2.9, not pulled into V. Knowledge studio layout only until E evidence reviewed.
 6. W5 feature/ux-05-onboarding-states (029–032): welcome, skippable setup, empty/loading/error/offline/pending, quiet motion. Existing users bypass and retain settings; no new provider or offline persistent queue.
-7. Q feature/ux-06-parity-quality: rerun all approved visual comparisons, actual iOS/Safari/PWA and desktop/Android representative checks; no unresolved material departures. Keep 2.8.1 evidence, physical recovery and nutrition, 2.8.2 consent/validated insights, 2.8.3 quality, 2.8.4 staging/security, 2.8.5 gated beta, 2.9 social and 3.0 native roadmap. Proposed visual follow-up version 2.8.0.1 (or owner-selected equivalent); never relabel merged 2.8.0. Sequence not authorisation to merge.
+7. Q feature/ux-06-parity-quality: rerun all approved visual comparisons, actual iOS/Safari/PWA and desktop/Android representative checks; no unresolved material departures. Keep 2.8.1 evidence, physical recovery and nutrition, 2.8.2 consent/validated insights, 2.8.3 quality, 2.8.4 staging/security, 2.8.5 gated beta, 2.9 social and 3.0 native roadmap. Owner-approved visual follow-up version 2.8.0.1; never relabel merged 2.8.0. Sequence not authorisation to merge.
 Each branch from latest approved base; when dependency unmerged, stack draft against dependency branch, not main; rebase/recheck after owner merge, no concurrent changes to same monolithic file. No merge/deploy without owner approval of exact head. Small incremental extraction; no framework migration.
 
 ## Compatibility and security contracts
@@ -63,8 +63,8 @@ Status ladder: approved concept -> planned -> implemented -> synthetic tested ->
 Rollback: revert approved client commit, preserve existing data; if new state keys introduced, test old client readability before approval, no destructive migration.
 
 ## Decisions requiring review
-- Proposed visual follow-up allocation and numbering; preserve roadmap and defer expanded features.
+- Resolved: owner approved 2.8.0.1 and LY-UX-PLAN-001, including Stage 0 and subsequent implementation; no merge or deployment authority.
 - Reference artwork archive and font/license verification; no guessing approved designs.
 - Isolated screenshot harness must be demonstrated before visual implementation acceptance.
 - Real import provider/storage/consent/retention, extra health data, auth, social photo/moderation and commercial scope require separate gates; not implicitly approved by design.
-- PR #17 remains unmerged; this plan is a stacked documentation-only draft. No application, database, production or deployment modifications.
+- PR #17 merged; PR #18 retargeted to main and remains a documentation-only draft. No application, database, production or deployment modifications.
