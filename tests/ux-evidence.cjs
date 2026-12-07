@@ -56,6 +56,20 @@ if(process.env.UX_STAGE1==='1'){
  assert(await page.evaluate(()=>tab==='Metric273'&&metric273==='hydration'),'Water navigation failed');
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
  await capture('stage1-water-switch');
+ await page.evaluate(()=>{go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('img.ly-mark281').evaluate(img=>img.complete&&img.naturalWidth>0),'Brand image failed to load');
+ const originalFeatures=await page.evaluate(()=>JSON.stringify(s.features262));
+ await page.getByRole('button',{name:'Switch feature',exact:true}).click();
+ await page.locator('.switch-sheet281 button').filter({hasText:'Cycle'}).click();
+ assert(await page.evaluate(()=>tab==='Cycle'),'Cycle navigation failed');
+ assert(await page.evaluate(()=>JSON.stringify(s.features262))===originalFeatures,'Switcher changed enabled features');
+ await page.evaluate(()=>{s.features262=Object.fromEntries(Object.keys(s.features262).map(k=>[k,k==='cycle']));go('Cycle');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('.switch-trigger281').count()===0,'Switcher visible with only one feature');
+ assert(await page.locator('#nav button[aria-label="Cycle"]').count()===1,'Cycle navigation unavailable');
+ assert(await page.locator('#nav button[aria-label="Health"]').count()===0,'Disabled health navigation visible');
+ await capture('stage1-cycle-only');
+ await page.evaluate(f=>{s.features262=JSON.parse(f);go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)},originalFeatures);
+
 }
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
