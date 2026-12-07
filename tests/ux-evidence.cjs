@@ -105,6 +105,37 @@ if(process.env.UX_STAGE1==='1'){
  await page.evaluate(f=>{s.features262=JSON.parse(f);go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)},originalFeatures);
 
 }
+if(process.env.UX_STAGE2==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ // Use real feature settings form with synthetic records; never call the live service.
+ await page.evaluate(()=>{
+  checkSquadInvite=()=>{};s.features262.futureSynthetic=true;
+  s.dashboard270.primary='sleep';s.dashboard270.hidden=['private','sleep'];
+  s.appearance275={card:'minimal',density:'compact',text:'large',motion:'reduced',accent:'#ff8800'};
+  s.days['2026-01-01']={missions:{h0:{...s.habits[0],value:500}}};
+  go('Settings');featureSetup262(true);clearTimeout(timer);timer=null;saved=JSON.stringify(s)
+ });
+ const before=await page.evaluate(()=>JSON.stringify({days:s.days,habits:s.habits,rewards:s.rewards,redeemed:s.redeemed,health:s.health273,appearance:s.appearance275,theme:s.theme,primary:s.dashboard270.primary,hidden:s.dashboard270.hidden,order:s.dashboard270.order}));
+ assert(await page.locator('.feature-card282').count()===12,'Expected twelve existing feature choices');
+ assert(await page.locator('#features262 select[name="primary270"]').count()===0,'Focus must be separate from feature review');
+ await capture('stage2-my-features');
+ for(const box of await page.locator('#features262 input[name="module"]:checked').all())await box.uncheck();
+ await page.locator('#features262 button.primary').click();
+ assert(await page.evaluate(()=>tab==='Profile'&&!modules262.some(([k])=>features262()[k])),'Zero-feature mode did not reach personal profile');
+ assert(await page.locator('#nav button').count()===1,'Zero-feature navigation should expose only You');
+ assert(await page.getByRole('button',{name:'Choose features',exact:true}).count()===1,'Missing empty-state feature action');
+ assert(await page.evaluate(()=>s.features262.futureSynthetic===true),'Unknown feature key was removed');
+ await capture('stage2-zero-features');
+ await page.getByRole('button',{name:'Choose features',exact:true}).click();
+ await page.locator('#features262 input[value="hydration"]').check();
+ await page.locator('#features262 button.primary').click();
+ assert(await page.evaluate(()=>features262().hydration&&!features262().cycle),'Hydration-only selection failed');
+ assert(await page.locator('#nav .switch-trigger281').count()===0,'Single-feature switcher should be hidden');
+ const after=await page.evaluate(()=>JSON.stringify({days:s.days,habits:s.habits,rewards:s.rewards,redeemed:s.redeemed,health:s.health273,appearance:s.appearance275,theme:s.theme,primary:s.dashboard270.primary,hidden:s.dashboard270.hidden,order:s.dashboard270.order}));
+ assert(before===after,'Feature changes altered retained records or preferences');
+ await capture('stage2-hydration-only');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
