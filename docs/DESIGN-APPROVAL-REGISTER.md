@@ -42,3 +42,13 @@ LY-UX-REGISTER-001 | Revision 1.0 | 2026-12-07 | 32/32 concept approvals recorde
 
 ## Status tracking
 All rows: concept approved; exact implementation parity not verified; actual screenshot approval pending. Maintain per-ID implementation PR/commit, test evidence, device screenshots, founder visual sign-off, merge/deployment verification and amendment history. See [implementation specification](UX-IMPLEMENTATION-001.md) and existing [2.8 scope](SPEC-2.8.md), [acceptance gates](ACCEPTANCE-2.8.md), [roadmap](../ROADMAP.md), [backlog](../BACKLOG.md). Do not infer release approval from concept approval.
+
+## Implementation checkpoint — 2026-12-08
+| IDs | Candidate status | Evidence |
+|---|---|---|
+| 001–006 | Founder accepted; integrated into release branch | PR #20; workflow 47794894496 |
+| 007–012 | Founder accepted; integrated into release branch | PR #21; workflow 47800872845; merge c1e46dc8dd766bbb16fa8a3af9bbac6fa0d115b3 |
+| 013–018 | Initial implementations in draft PR #22; expanded acceptance pending | Earlier workflow 47892911788 passed; final candidate checks pending |
+| 019–032 | Concept approved; remaining implementation/acceptance governed by existing sequence and gates | No new acceptance asserted |
+
+Founder candidate acceptance is not exact artwork parity, clinical/security clearance, physical device verification or production approval. Earlier status text describes original baseline. Keep all unfulfilled package requirements open, including day completion, actual artwork, wearable integration and shared date navigation.
