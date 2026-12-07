@@ -105,6 +105,93 @@ if(process.env.UX_STAGE1==='1'){
  await page.evaluate(f=>{s.features262=JSON.parse(f);go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)},originalFeatures);
 
 }
+if(process.env.UX_STAGE2==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ // Use real feature settings form with synthetic records; never call the live service.
+ await page.evaluate(()=>{
+  checkSquadInvite=()=>{};s.features262.futureSynthetic=true;
+  s.dashboard270.primary='sleep';s.dashboard270.hidden=['private','sleep'];
+  s.appearance275={card:'minimal',density:'compact',text:'large',motion:'reduced',accent:'#ff8800'};
+  s.days['2026-01-01']={missions:{h0:{...s.habits[0],value:500}}};
+  go('Settings');featureSetup262(true);clearTimeout(timer);timer=null;saved=JSON.stringify(s)
+ });
+ const before=await page.evaluate(()=>JSON.stringify({days:s.days,habits:s.habits,rewards:s.rewards,redeemed:s.redeemed,health:s.health273,appearance:s.appearance275,theme:s.theme,primary:s.dashboard270.primary,hidden:s.dashboard270.hidden,order:s.dashboard270.order}));
+ assert(await page.locator('.feature-card282').count()===12,'Expected twelve existing feature choices');
+ assert(await page.locator('#features262 select[name="primary270"]').count()===0,'Focus must be separate from feature review');
+ await capture('stage2-my-features');
+ for(const box of await page.locator('#features262 input[name="module"]').all())if(await box.isChecked())await box.uncheck();
+ await page.locator('#features262 button.primary').click();
+ assert(await page.evaluate(()=>tab==='Profile'&&!modules262.some(([k])=>features262()[k])),'Zero-feature mode did not reach personal profile');
+ assert(await page.locator('#nav button').count()===1,'Zero-feature navigation should expose only You');
+ assert(await page.getByRole('button',{name:'Choose features',exact:true}).count()===1,'Missing empty-state feature action');
+ assert(await page.evaluate(()=>s.features262.futureSynthetic===true),'Unknown feature key was removed');
+ await capture('stage2-zero-features');
+ await page.getByRole('button',{name:'Choose features',exact:true}).click();
+ await page.locator('#features262 input[value="hydration"]').check();
+ await page.locator('#features262 button.primary').click();
+ assert(await page.evaluate(()=>features262().hydration&&!features262().cycle),'Hydration-only selection failed');
+ assert(await page.locator('#nav .switch-trigger281').count()===0,'Single-feature switcher should be hidden');
+ const after=await page.evaluate(()=>JSON.stringify({days:s.days,habits:s.habits,rewards:s.rewards,redeemed:s.redeemed,health:s.health273,appearance:s.appearance275,theme:s.theme,primary:s.dashboard270.primary,hidden:s.dashboard270.hidden,order:s.dashboard270.order}));
+ assert(before===after,'Feature changes altered retained records or preferences');
+ await capture('stage2-hydration-only');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
+if(process.env.UX_STAGE2==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>{s.features262=Object.fromEntries(modules262.map(([k])=>[k,k!=='social']));s.dashboard270.hidden=['private'];s.privateView271='hidden';s.dashboard270.primary='sleep';s.content276.quotes=false;s.content276.facts=false;rows273('body')[date()]={weight:82.4};rows273('body')[past(7)]={weight:83.1};go('Health');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ await page.getByLabel('Featured health metric').selectOption('body');
+ assert(await page.locator('.health-focus282 h2').textContent().then(t=>t.includes('82.4')),'Featured metric does not show recorded weight');
+ assert(await page.locator('.health-spark282 circle').count()===2,'Trend must contain only recorded points');
+ await capture('stage2-health-recorded');
+ await page.getByLabel('Featured health metric').selectOption('hydration');
+ await page.evaluate(()=>{go('Profile');go('Health')});
+ assert(await page.getByLabel('Featured health metric').inputValue()==='hydration','Featured metric preference lost on navigation');
+ await page.evaluate(()=>go('Profile'));
+ assert(await page.locator('#app').getByText('Social identity',{exact:true}).count()===0,'Disabled social identity visible');
+ await capture('stage2-you');
+ await page.evaluate(()=>go('Settings'));
+ assert(await page.locator('#nav button').count()===0,'Settings capsule should be hidden');
+ await page.locator('.settings-search282 input').fill('appearance');
+ assert(await page.locator('.settings-groups282 .destination280:visible').count()===1,'Settings search should isolate appearance');
+ await page.locator('.settings-search282 input').fill('zzzz-no-setting');
+ assert(await page.locator('#settings-empty282').isVisible(),'Missing search empty state');
+ await page.locator('.settings-search282 input').fill('');
+ await capture('stage2-settings');
+ await page.evaluate(()=>dashboard270());
+ const pref=await page.evaluate(()=>JSON.stringify({order:dash270().order,hidden:dash270().hidden,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}));
+ await page.locator('#modal select').first().selectOption('body');
+ assert(await page.evaluate(()=>dash270().primary==='body'),'Primary focus did not change');
+ assert(await page.evaluate(()=>JSON.stringify({order:dash270().order,hidden:dash270().hidden,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}))===pref,'Changing focus altered independent preferences');
+ await capture('stage2-experience');
+ const row=page.locator('#modal .mission').filter({hasText:'Hydration'}).filter({has:page.locator('input[type="checkbox"]')});
+ const hydrationToggle=row.locator('input[type="checkbox"]');
+ await hydrationToggle.uncheck();
+ assert(await page.evaluate(()=>dash270().hidden.includes('hydration')),'Dashboard hide preference not stored');
+ assert(await page.locator('.experience-preview-row282').filter({hasText:/hydration|water/i}).count()===0,'Dashboard preview did not refresh after hide');
+ await hydrationToggle.check();
+ assert(await page.evaluate(()=>!dash270().hidden.includes('hydration')),'Dashboard re-enable preference not stored');
+
+ const retained=await page.evaluate(()=>JSON.stringify({primary:dash270().primary,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}));
+ page.once('dialog',d=>d.accept());
+ await page.getByRole('button',{name:'Reset dashboard layout',exact:true}).click();
+ assert(await page.evaluate(()=>JSON.stringify({primary:dash270().primary,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}))===retained,'Layout reset affected unrelated preferences');
+ assert(await page.evaluate(()=>dash270().hidden.includes('private')),'Reset exposed private dashboard');
+ await page.evaluate(()=>{modal.close();go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ assert(await page.locator('#app').getByText('My private space',{exact:false}).count()===0,'Hidden private shortcut exposed');
+ await page.evaluate(()=>{dash270().primary='private';dash270().hidden=dash270().hidden.filter(k=>k!=='private');s.privateView271='hidden';render()});
+ assert(await page.evaluate(()=>contentFocus276()!=='private'),'Hidden private content selected for Today');
+ await page.evaluate(()=>{dash270().hidden.push('private');dash270().primary='body';render()});
+
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const route of ['Today','Health','Profile','Settings']){
+   await page.evaluate(t=>go(t),route);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Horizontal overflow '+route+' '+width);
+   await capture('stage2-'+route.toLowerCase()+'-'+width);
+  }
+ }
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
