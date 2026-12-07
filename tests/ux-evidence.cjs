@@ -461,6 +461,7 @@ if(process.env.UX_STAGE5==='1'){
  assert(await page.evaluate(()=>syncState287()==='saved'),'Confirmed save state missing');
  await context.setOffline(true);
  assert(await page.evaluate(()=>syncState287()==='offline'),'Offline status missing');
+ assert(await page.evaluate(()=>waterStatus283().startsWith('Offline')),'Inline tracker offline feedback missing');
  await context.setOffline(false);
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
  const existing=await page.evaluate(()=>JSON.stringify(s.features262));
@@ -472,8 +473,9 @@ if(process.env.UX_STAGE5==='1'){
  await page.locator('#setup287 input[name=name]').fill('Synthetic personal name');
  await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.getByRole('button',{name:'Skip this step',exact:true}).click();
- assert(await page.locator('#setup287 select[name=theme] option').count()===21,'Onboarding theme count changed');
- await page.locator('#setup287 select[name=theme]').selectOption('balance');
+ assert(await page.locator('#setup287 input[type=radio][name=theme]').count()===21,'Onboarding theme count changed');
+ await page.locator('#setup287 input[name=theme][value=balance]').check();
+ await capture('stage5-onboarding-theme-cards');
  await page.getByRole('button',{name:'Continue',exact:true}).click();
  await page.locator('#setup287 input[name=quotes]').uncheck();
  await page.getByRole('button',{name:'Enter my space',exact:true}).click();
