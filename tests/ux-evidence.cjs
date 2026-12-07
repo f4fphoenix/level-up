@@ -417,6 +417,33 @@ if(process.env.UX_STAGE4==='1'){
  }
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
+if(process.env.UX_DAY_WRAP==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{s.features262.habits=true;s.features262.xp=true;s.assessment={};s.habits=[{id:'syntheticwrap',name:'Sample daily habit',target:10,step:5,unit:'min',xp:10,active:true,when:'Any time',weekdays:[0,1,2,3,4,5,6]}];s.days={[date()]:{routineLocked:true,missions:{syntheticwrap:{...s.habits[0],value:5}}}};s.dayWrap286={};s.daySkip286={};s.dashboard270={...(s.dashboard270||{}),hidden:[],primary:'habits'};go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const before=await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}));
+ await page.getByRole('button',{name:'Finish my day',exact:true}).click();
+ assert(await page.evaluate(()=>dayFinished286(date())),'Day did not finish');
+ assert(await page.locator('.day-wrap-details286').evaluate(e=>!e.open),'Finished day did not collapse logs');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Finishing day changed earned progress');
+ await capture('stage4-day-finished');
+ await page.getByRole('button',{name:'Reopen my day',exact:true}).click();
+ assert(await page.evaluate(()=>!dayFinished286(date())),'Reopening day failed');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Reopening changed records');
+ await page.evaluate(()=>setSkip286(date(),'syntheticwrap',true));
+ assert(await page.evaluate(()=>skipped286(date(),'syntheticwrap')),'Skip not retained');
+ assert(await page.evaluate(()=>todayActions274(missions(s.days[date()])).some(a=>a.skipped&&a.optional)),'Skip not reflected in Today');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Skip changed recorded progress');
+ await capture('stage4-day-skipped');
+ await page.evaluate(()=>setSkip286(date(),'syntheticwrap',false));
+ assert(await page.evaluate(()=>!skipped286(date(),'syntheticwrap')),'Restore failed');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Restore changed records');
+ await page.evaluate(()=>{setDayWrap286(date(),true);setSkip286(date(),'syntheticwrap',true)});
+ assert(await page.evaluate(()=>!dayFinished286(addDays26(date(),1))&&!skipped286(addDays26(date(),1),'syntheticwrap')),'Daily state leaked into future date');
+ await page.evaluate(()=>{setDayWrap286(past(1),true);setSkip286(past(1),'syntheticwrap',true)});
+ assert(await page.evaluate(()=>!dayFinished286(past(1))&&!skipped286(past(1),'syntheticwrap')),'Stale day action modified past date');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
