@@ -444,6 +444,49 @@ if(process.env.UX_DAY_WRAP==='1'){
  assert(await page.evaluate(()=>!dayFinished286(past(1))&&!skipped286(past(1),'syntheticwrap')),'Stale day action modified past date');
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
 }
+if(process.env.UX_STAGE5==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>{go('Appearance');setAppearance275('motion','reduced')});
+ assert(await page.locator('.gallery281 button').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'),'In-app reduced motion failed');
+ await page.evaluate(()=>setAppearance275('motion','standard'));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert(await page.locator('.gallery281 button').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'),'System reduced motion failed');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.evaluate(()=>{go('History285');historyDate285=past(20);render()});
+ assert(await page.locator('.state-card287').count()>0,'History empty state missing');
+ await capture('stage5-history-empty');
+ await page.evaluate(()=>{conflict277=true;status('Cloud changed')});
+ assert(await page.evaluate(()=>syncState287()==='conflict'),'Conflict status not prioritised');
+ await page.evaluate(()=>{conflict277=false;clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.evaluate(()=>syncState287()==='saved'),'Confirmed save state missing');
+ await context.setOffline(true);
+ assert(await page.evaluate(()=>syncState287()==='offline'),'Offline status missing');
+ await context.setOffline(false);
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ const existing=await page.evaluate(()=>JSON.stringify(s.features262));
+ await page.evaluate(()=>featureSetup262(false));
+ assert(await page.locator('#features262').count()===1,'Returning user entered new account wizard');
+ assert(await page.evaluate(()=>JSON.stringify(s.features262))===existing,'Returning feature preferences changed');
+ await page.evaluate(()=>{s=fresh();delete s.features262;delete s.assessment;setupDraft287=null;featureSetup262(false)});
+ assert(await page.locator('#setup287').count()===1,'New account wizard missing');
+ await page.locator('#setup287 input[name=name]').fill('Synthetic personal name');
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('button',{name:'Skip this step',exact:true}).click();
+ assert(await page.locator('#setup287 select[name=theme] option').count()===21,'Onboarding theme count changed');
+ await page.locator('#setup287 select[name=theme]').selectOption('balance');
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.locator('#setup287 input[name=quotes]').uncheck();
+ await page.getByRole('button',{name:'Enter my space',exact:true}).click();
+ assert(await page.evaluate(()=>s.personalName287==='Synthetic personal name'&&s.theme==='balance'&&!Object.values(s.features262).some(Boolean)&&!contentPrefs276().quotes),'Optional zero-feature setup preferences lost');
+ assert(await page.evaluate(()=>profile.display_name==='Sample user'),'Personal name changed social profile');
+ await capture('stage5-zero-features');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;authScreen('','login')});
+ assert(await page.locator('.welcome287').count()===1,'Brand welcome missing');
+ await capture('stage5-welcome');
+ await page.evaluate(()=>authScreen('Synthetic reset message','reset'));
+ assert(await page.locator('#authform input[name=email]').count()===1&&await page.locator('#authform input[name=password]').count()===0,'Reset form changed');
+ await capture('stage5-reset');
+}
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({commit,blob,fixtureId,evidence,blocked,errors,limitations:'Synthetic local fixture; stubbed auth/persistence; not live service, device or visual approval.'},null,2))}
