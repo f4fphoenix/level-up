@@ -163,6 +163,14 @@ if(process.env.UX_STAGE2==='1'){
  assert(await page.evaluate(()=>dash270().primary==='body'),'Primary focus did not change');
  assert(await page.evaluate(()=>JSON.stringify({order:dash270().order,hidden:dash270().hidden,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}))===pref,'Changing focus altered independent preferences');
  await capture('stage2-experience');
+ const row=page.locator('#modal .mission').filter({hasText:'Hydration'}).filter({has:page.locator('input[type="checkbox"]')});
+ const hydrationToggle=row.locator('input[type="checkbox"]');
+ await hydrationToggle.uncheck();
+ assert(await page.evaluate(()=>dash270().hidden.includes('hydration')),'Dashboard hide preference not stored');
+ assert(await page.locator('.experience-preview-row282').filter({hasText:/hydration|water/i}).count()===0,'Dashboard preview did not refresh after hide');
+ await hydrationToggle.check();
+ assert(await page.evaluate(()=>!dash270().hidden.includes('hydration')),'Dashboard re-enable preference not stored');
+
  const retained=await page.evaluate(()=>JSON.stringify({primary:dash270().primary,features:s.features262,appearance:s.appearance275,health:s.health273,privateView:s.privateView271}));
  page.once('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Reset dashboard layout',exact:true}).click();
@@ -170,6 +178,10 @@ if(process.env.UX_STAGE2==='1'){
  assert(await page.evaluate(()=>dash270().hidden.includes('private')),'Reset exposed private dashboard');
  await page.evaluate(()=>{modal.close();go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
  assert(await page.locator('#app').getByText('My private space',{exact:false}).count()===0,'Hidden private shortcut exposed');
+ await page.evaluate(()=>{dash270().primary='private';dash270().hidden=dash270().hidden.filter(k=>k!=='private');s.privateView271='hidden';render()});
+ assert(await page.evaluate(()=>contentFocus276()!=='private'),'Hidden private content selected for Today');
+ await page.evaluate(()=>{dash270().hidden.push('private');dash270().primary='body';render()});
+
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
   for(const route of ['Today','Health','Profile','Settings']){
