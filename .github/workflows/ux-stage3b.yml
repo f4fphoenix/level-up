@@ -1,19 +1,23 @@
 name: Stage 3B UX evidence (isolated)
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [release/2.8.0.1]
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [feature/ux-03b-personal]
 permissions:
   contents: read
 jobs:
   candidate:
-    if: github.ref == 'refs/heads/feature/ux-03b-personal'
+    if: github.ref == 'refs/heads/feature/ux-03b-personal' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feature/ux-03b-personal')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,7 +36,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ux-stage3b-candidate-${{ github.sha }}
+          name: ux-stage3b-candidate-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/ux-candidate
           if-no-files-found: error
           retention-days: 14
