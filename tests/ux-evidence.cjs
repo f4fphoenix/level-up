@@ -370,9 +370,47 @@ if(process.env.UX_STAGE4==='1'){
  assert(await page.locator('.reward-card285').filter({hasText:'Sample later reward'}).getByRole('button',{name:'Redeem'}).isDisabled(),'Unaffordable reward enabled');
  assert(await page.evaluate(()=>balance())===credits,'Rewards view changed credits');
  await capture('stage4-rewards');
+ // History and knowledge use only enabled sources; private journals never enter general history.
+ await page.evaluate(()=>{s.features262.sleep=true;s.features262.body=true;s.features262.cycle=true;s.features262.wellbeing=true;s.features262.private=true;rows273('sleep')[past(2)]={hours:7.5};rows273('body')[past(2)]={waist:85};historyDate285=past(2);historyFilter285='all';historyView285='month';go('History285')});
+ assert(await page.locator('.history-grid285').count()===1,'History month missing');
+ assert(await page.evaluate(()=>historyEntries285()[past(2)].some(r=>r.key==='sleep')),'History missing enabled sleep record');
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>!['cycle','private','wellbeing'].includes(r.key))),'Sensitive source exposed in general history');
+ await page.getByRole('button',{name:'Timeline',exact:true}).click();
+ assert(await page.evaluate(()=>historyDate285===past(2)&&historyView285==='timeline'),'History date lost on view change');
+ await page.getByRole('button',{name:'Year',exact:true}).click();
+ assert(await page.locator('.history-year285 .history-month285').count()===12,'History year incomplete');
+ await page.evaluate(()=>{historySet285('filter','sleep');historySet285('view','month')});
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>r.key==='sleep')),'History filter leaked other sources');
+ await capture('stage4-history');
+ await page.evaluate(()=>{go('Knowledge285');knowledgeFilter285='sleep';render()});
+ assert(await page.locator('.knowledge-card285').count()===1,'Knowledge sleep topic missing');
+ await page.getByRole('button',{name:'Bookmark',exact:true}).click();
+ assert(await page.evaluate(()=>knowledgeBookmarks285().includes('sleep-0')),'Bookmark not retained');
+ await page.getByRole('button',{name:'Saved',exact:true}).click();
+ assert(await page.locator('.knowledge-card285').count()===1,'Saved reading not shown');
+ await page.evaluate(()=>{s.features262.sleep=false;render()});
+ assert(await page.locator('.knowledge-card285').count()===0,'Disabled topic visible in saved reading');
+ await page.evaluate(()=>{s.features262.sleep=true;knowledgeSaved285=false;knowledgeFilter285='all';render()});
+ await capture('stage4-knowledge');
+ // Logging: optional details, unknown fields, local save state, stale session rejection.
+ await page.evaluate(()=>{rows273('sleep')[date()]={hours:7.5,legacy:'preserve'};openMetric273('sleep');clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.locator('.log-status285').textContent()==='Saved','Confirmed tracker save status missing');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ assert(await page.locator('.logging-details285').evaluate(e=>!e.open),'Optional sleep fields expanded without recorded details');
+ await page.locator('#metricForm273 [name="hours"]').fill('8');
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8&&rows273('sleep')[date()].legacy==='preserve'),'Sleep edit lost unrelated record fields');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ await page.locator('#metricForm273 [name="hours"]').fill('9');
+ await page.evaluate(()=>epoch277++);
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8),'Stale metric edit accepted');
+ await page.evaluate(()=>{modal.close();clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ await capture('stage4-logging');
+
  for(const width of [320,390,430]){
   await page.setViewportSize({width,height:844});
-  for(const t of ['Habits','Progress','Rewards']){
+  for(const t of ['Habits','Progress','Rewards','History285','Knowledge285']){
    await page.evaluate(t=>go(t),t);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage 4 layout overflow '+t+' '+width);
   }
