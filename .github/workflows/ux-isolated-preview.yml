@@ -1,0 +1,24 @@
+name: Isolated preview validation
+on:
+  push:
+    branches: [feature/ux-07-isolated-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check tools/build-isolated-preview.cjs
+          node tools/build-isolated-preview.cjs "$RUNNER_TEMP/ly-preview"
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: node tests/isolated-preview.cjs "$RUNNER_TEMP/ly-preview"
