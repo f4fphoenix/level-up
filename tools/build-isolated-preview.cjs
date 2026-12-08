@@ -52,7 +52,7 @@ const previewActivityClient=Object.freeze({from(table){
   return q;
 }});
 `);
-replaceOnce("client.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499)", "previewActivityClient.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499)");
+replaceOnce("let {data,error}=await client.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499);if(!current277(owner,epoch))return;if(error)throw error;rows.push(...data);if(data.length<500)break;offset+=500", "let {data,error}=await previewActivityClient.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499);if(!current277(owner,epoch))return;if(error)throw error;rows.push(...data);if(data.length<500)break;offset+=500");
 replaceOnce("client.from('activities').update(n).eq('id',a.id).eq('user_id',owner)", "previewActivityClient.from('activities').update(n).eq('id',a.id).eq('user_id',owner)");
 replaceOnce("client.from('activities').insert(n)", "previewActivityClient.from('activities').insert(n)");
 replaceOnce("client.from('activities').delete().eq('id',a.id).eq('user_id',owner)", "previewActivityClient.from('activities').delete().eq('id',a.id).eq('user_id',owner)");
