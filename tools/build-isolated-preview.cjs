@@ -18,7 +18,44 @@ replaceOnce('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/d
 const config = html.match(/const url='https:\/\/[^']+', key='[^']+', site='https:\/\/[^']+';/);
 if (!config) throw Error('Connection configuration changed');
 replaceOnce(config[0], "const url='', key='', site='';");
-replaceOnce('const client=window.supabase?.createClient(url,key);', 'const client=null;');
+replaceOnce('const client=window.supabase?.createClient(url,key);', `
+const previewActivities=[];
+const client=null;
+const previewActivityClient=Object.freeze({from(table){
+  if(table!=='activities')throw Error('Preview table unavailable');
+  let op='select',payload,filters=[];
+  const q={
+    select(){return q},order(){return q},range(a,b){q.bounds=[a,b];return q},
+    eq(k,v){filters.push([k,v]);return q},
+    insert(v){op='insert';payload=v;return q},
+    update(v){op='update';payload=v;return q},
+    delete(){op='delete';return q},
+    then(resolve,reject){return Promise.resolve().then(()=>{
+      const owner='00000000-0000-4000-8000-000000000001';
+      const matches=x=>x.user_id===owner&&filters.every(([k,v])=>x[k]===v);
+      if(op==='insert'||op==='update'){
+        if(!payload||payload.user_id!==owner)throw Error('Invalid preview activity owner');
+      }
+      if(op==='insert')previewActivities.push({...payload,id:crypto.randomUUID()});
+      if(op==='update'||op==='delete'){
+        if(!filters.some(([k,v])=>k==='user_id'&&v===owner)||!filters.some(([k])=>k==='id'))throw Error('Preview activity filter required');
+        for(let i=previewActivities.length-1;i>=0;i--)if(matches(previewActivities[i])){
+          if(op==='delete')previewActivities.splice(i,1);
+          else previewActivities[i]={...payload,id:previewActivities[i].id};
+        }
+      }
+      let data=op==='select'?previewActivities.filter(matches).sort((a,b)=>b.activity_date.localeCompare(a.activity_date)||a.id.localeCompare(b.id)):[];
+      if(q.bounds)data=data.slice(q.bounds[0],q.bounds[1]+1);
+      return {data:JSON.parse(JSON.stringify(data)),error:null};
+    }).then(resolve,reject)}
+  };
+  return q;
+}});
+`);
+replaceOnce("client.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499)", "previewActivityClient.from('activities').select('*').eq('user_id',owner).order('activity_date',{ascending:false}).order('id').range(offset,offset+499)");
+replaceOnce("client.from('activities').update(n).eq('id',a.id).eq('user_id',owner)", "previewActivityClient.from('activities').update(n).eq('id',a.id).eq('user_id',owner)");
+replaceOnce("client.from('activities').insert(n)", "previewActivityClient.from('activities').insert(n)");
+replaceOnce("client.from('activities').delete().eq('id',a.id).eq('user_id',owner)", "previewActivityClient.from('activities').delete().eq('id',a.id).eq('user_id',owner)");
 replaceOnce("if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});", '');
 replaceOnce('boot();let last=date()', 'previewBoot();let last=date()');
 replaceOnce('</script></body></html>', `
@@ -32,11 +69,10 @@ function previewBoot(){
   account={id:'00000000-0000-4000-8000-000000000001',email:'synthetic@example.invalid'};
   profile={display_name:'Sample user',username:'sample',bio:''};
   ready=true;releasePending274=false;actOwner=account.id;acts=[];
-  loadActivities=()=>{};loadSocial=()=>{};queueScore26=()=>{};updateScore=()=>{};
+  loadSocial=()=>{};queueScore26=()=>{};updateScore=()=>{};
   syncLabel287=()=>JSON.stringify(s)===saved?'Saved in preview tab only':'Unsaved preview changes…';
   waterStatus283=()=>JSON.stringify(s)===saved?'Saved in preview tab only':'Unsaved preview changes…';
   sync=async()=>{clearTimeout(timer);saved=JSON.stringify(s);status('Saved in preview tab only');return true};
-  activityForm=()=>{alert('Activity editing needs an isolated activity store; not available in this first preview.')};
   profileForm=()=>{alert('Profile editing is unavailable in this preview.')};
   logout=async()=>{alert('Preview only. Reload to reset sample records.')};
   shareApp=async()=>{alert('Sharing is disabled in this preview.')};
