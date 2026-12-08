@@ -22,7 +22,7 @@ const page=await context.newPage();page.on('pageerror',e=>errors.push(String(e))
 // Prove request interception using a reserved, non-production destination.
 const probe=await page.evaluate(async()=>{try{await fetch('https://evidence-probe.invalid/blocked',{method:'POST',body:'synthetic'});return false}catch{return true}});
 if(!probe||!blocked.some(x=>x.origin==='https://evidence-probe.invalid'&&x.method==='POST'))throw Error('Outbound interception probe failed');
-const capture=async(name)=>{const file=name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled',fullPage:true});evidence.push({file,viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme'),fixture:fixtureId,commit,blob,browser:browser.version()})};
+const capture=async(name)=>{await page.evaluate(()=>{window.scrollTo(0,0);const app=document.getElementById('app');if(app)app.scrollTop=0;const main=document.querySelector('main');if(main)main.scrollTop=0});const file=name+'.png';await page.screenshot({path:path.join(out,file),animations:'disabled',fullPage:true});evidence.push({file,viewport:page.viewportSize(),theme:await page.locator('html').getAttribute('data-theme'),fixture:fixtureId,commit,blob,browser:browser.version()})};
 await capture('029-login-before');
 // Test-only in-memory fixture, after real boot has rendered auth. No app source edits.
 // Stub network and persistence side effects; retain real view and interaction handlers.
@@ -341,6 +341,157 @@ if(process.env.UX_STAGE3B==='1'){
   }
  }
  await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
+if(process.env.UX_STAGE4==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{s.features262.habits=true;s.features262.xp=true;s.assessment={};s.habits=[{id:'syntheticrhythm',name:'Sample morning habit',target:10,step:5,unit:'min',xp:10,active:true,when:'Morning',weekdays:[0,1,2,3,4,5,6]}];s.days={[past(2)]:{missions:{syntheticrhythm:{...s.habits[0],value:10}}},[date()]:{routineLocked:true,missions:{syntheticrhythm:{...s.habits[0],value:5}}}};s.rewards=[{id:'samplecheap',name:'Sample available reward',cost:1},{id:'samplelater',name:'Sample later reward',cost:10000}];s.redeemed=[];go('Habits');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const history=await page.evaluate(()=>JSON.stringify(s.days));
+ const credits=await page.evaluate(()=>balance());
+ assert(await page.locator('.rhythm-group285').textContent().then(t=>t.includes('Morning')&&t.includes('Sample morning habit')),'Rhythm grouping missing');
+ assert(await page.locator('.rhythm-days285 .scheduled285').count()===7,'Rhythm weekdays missing');
+ await page.getByRole('button',{name:'Pause',exact:true}).click();
+ assert(await page.evaluate(()=>!s.habits[0].active&&s.habits[0].routineStatus285==='paused'),'Pause state not stored');
+ assert(await page.evaluate(()=>JSON.stringify(s.days))===history,'Pause modified locked routine history');
+ assert(await page.evaluate(()=>balance())===credits,'Pause modified credit balance');
+ await page.locator('details summary').filter({hasText:'Paused & archived habits'}).click();
+ await page.getByRole('button',{name:'Resume',exact:true}).click();
+ assert(await page.evaluate(()=>s.habits[0].active),'Resume failed');
+ assert(await page.evaluate(()=>JSON.stringify(s.days))===history,'Resume modified locked routine history');
+ await capture('stage4-rhythm');
+ await page.evaluate(()=>go('Progress'));
+ assert(await page.locator('.journey-day285').count()===2,'Timeline did not reflect recorded days');
+ assert(await page.locator('.progress-optional285').evaluate(e=>!e.open),'XP detail expanded by default');
+ await capture('stage4-journey');
+ await page.evaluate(()=>{s.features262.xp=false;render()});
+ assert(await page.locator('.journey-day285').count()===2&&await page.locator('.progress-optional285').count()===0,'XP disabled removed personal timeline or exposed gamification');
+ await page.evaluate(()=>{s.features262.xp=true;go('Rewards')});
+ assert(await page.locator('.reward-card285').count()===2,'Reward cards missing');
+ assert(await page.locator('.reward-card285').filter({hasText:'Sample later reward'}).getByRole('button',{name:'Redeem'}).isDisabled(),'Unaffordable reward enabled');
+ assert(await page.evaluate(()=>balance())===credits,'Rewards view changed credits');
+ await capture('stage4-rewards');
+ // History and knowledge use only enabled sources; private journals never enter general history.
+ await page.evaluate(()=>{s.features262.sleep=true;s.features262.body=true;s.features262.cycle=true;s.features262.wellbeing=true;s.features262.private=true;rows273('sleep')[past(2)]={hours:7.5};rows273('body')[past(2)]={waist:85};historyDate285=past(2);historyFilter285='all';historyView285='month';go('History285')});
+ assert(await page.locator('.history-grid285').count()===1,'History month missing');
+ assert(await page.evaluate(()=>historyEntries285()[past(2)].some(r=>r.key==='sleep')),'History missing enabled sleep record');
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>!['cycle','private','wellbeing'].includes(r.key))),'Sensitive source exposed in general history');
+ await page.getByRole('button',{name:'Timeline',exact:true}).click();
+ assert(await page.evaluate(()=>historyDate285===past(2)&&historyView285==='timeline'),'History date lost on view change');
+ await page.getByRole('button',{name:'Year',exact:true}).click();
+ assert(await page.locator('.history-year285 .history-month285').count()===12,'History year incomplete');
+ await page.evaluate(()=>{historySet285('filter','sleep');historySet285('view','month')});
+ assert(await page.evaluate(()=>Object.values(historyEntries285()).flat().every(r=>r.key==='sleep')),'History filter leaked other sources');
+ await capture('stage4-history');
+ await page.evaluate(()=>{go('Knowledge285');knowledgeFilter285='sleep';render()});
+ assert(await page.locator('.knowledge-card285').count()===1,'Knowledge sleep topic missing');
+ await page.getByRole('button',{name:'Bookmark',exact:true}).click();
+ assert(await page.evaluate(()=>knowledgeBookmarks285().includes('sleep-0')),'Bookmark not retained');
+ await page.getByRole('button',{name:'Saved',exact:true}).click();
+ assert(await page.locator('.knowledge-card285').count()===1,'Saved reading not shown');
+ await page.evaluate(()=>{s.features262.sleep=false;render()});
+ assert(await page.locator('.knowledge-card285').count()===0,'Disabled topic visible in saved reading');
+ await page.evaluate(()=>{s.features262.sleep=true;knowledgeSaved285=false;knowledgeFilter285='all';render()});
+ await capture('stage4-knowledge');
+ // Logging: optional details, unknown fields, local save state, stale session rejection.
+ await page.evaluate(()=>{rows273('sleep')[date()]={hours:7.5,legacy:'preserve'};openMetric273('sleep');clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.locator('.log-status285').textContent()==='Saved','Confirmed tracker save status missing');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ assert(await page.locator('.logging-details285').evaluate(e=>!e.open),'Optional sleep fields expanded without recorded details');
+ await page.locator('#metricForm273 [name="hours"]').fill('8');
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8&&rows273('sleep')[date()].legacy==='preserve'),'Sleep edit lost unrelated record fields');
+ await page.getByRole('button',{name:'Edit sleep',exact:true}).click();
+ await page.locator('#metricForm273 [name="hours"]').fill('9');
+ await page.evaluate(()=>epoch277++);
+ await page.locator('#metricForm273 button.primary').click();
+ assert(await page.evaluate(()=>rows273('sleep')[date()].hours===8),'Stale metric edit accepted');
+ await page.evaluate(()=>{modal.close();clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ await capture('stage4-logging');
+
+ for(const width of [320,390,430]){
+  await page.setViewportSize({width,height:844});
+  for(const t of ['Habits','Progress','Rewards','History285','Knowledge285']){
+   await page.evaluate(t=>go(t),t);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Stage 4 layout overflow '+t+' '+width);
+  }
+ }
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
+if(process.env.UX_DAY_WRAP==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.setViewportSize({width:390,height:844});
+ await page.evaluate(()=>{s.features262.habits=true;s.features262.xp=true;s.assessment={};s.habits=[{id:'syntheticwrap',name:'Sample daily habit',target:10,step:5,unit:'min',xp:10,active:true,when:'Any time',weekdays:[0,1,2,3,4,5,6]}];s.days={[date()]:{routineLocked:true,missions:{syntheticwrap:{...s.habits[0],value:5}}}};s.dayWrap286={};s.daySkip286={};s.dashboard270={...(s.dashboard270||{}),hidden:[],primary:'habits'};go('Today');clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+ const before=await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}));
+ await page.getByRole('button',{name:'Finish my day',exact:true}).click();
+ assert(await page.evaluate(()=>dayFinished286(date())),'Day did not finish');
+ assert(await page.locator('.day-wrap-details286').evaluate(e=>!e.open),'Finished day did not collapse logs');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Finishing day changed earned progress');
+ await capture('stage4-day-finished');
+ await page.getByRole('button',{name:'Reopen my day',exact:true}).click();
+ assert(await page.evaluate(()=>!dayFinished286(date())),'Reopening day failed');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Reopening changed records');
+ await page.evaluate(()=>setSkip286(date(),'syntheticwrap',true));
+ assert(await page.evaluate(()=>skipped286(date(),'syntheticwrap')),'Skip not retained');
+ assert(await page.evaluate(()=>todayActions274(missions(s.days[date()])).some(a=>a.skipped&&a.optional)),'Skip not reflected in Today');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Skip changed recorded progress');
+ await capture('stage4-day-skipped');
+ await page.evaluate(()=>setSkip286(date(),'syntheticwrap',false));
+ assert(await page.evaluate(()=>!skipped286(date(),'syntheticwrap')),'Restore failed');
+ assert(await page.evaluate(()=>JSON.stringify({days:s.days,xp:xp(),balance:balance()}))===before,'Restore changed records');
+ await page.evaluate(()=>{setDayWrap286(date(),true);setSkip286(date(),'syntheticwrap',true)});
+ assert(await page.evaluate(()=>!dayFinished286(addDays26(date(),1))&&!skipped286(addDays26(date(),1),'syntheticwrap')),'Daily state leaked into future date');
+ await page.evaluate(()=>{setDayWrap286(past(1),true);setSkip286(past(1),'syntheticwrap',true)});
+ assert(await page.evaluate(()=>!dayFinished286(past(1))&&!skipped286(past(1),'syntheticwrap')),'Stale day action modified past date');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s)});
+}
+if(process.env.UX_STAGE5==='1'){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+ await page.evaluate(()=>{go('Appearance');setAppearance275('motion','reduced')});
+ assert(await page.locator('.gallery281 button').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'),'In-app reduced motion failed');
+ await page.evaluate(()=>setAppearance275('motion','standard'));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ assert(await page.locator('.gallery281 button').first().evaluate(e=>getComputedStyle(e).transitionDuration==='0s'),'System reduced motion failed');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.evaluate(()=>{go('History285');historyDate285=past(20);render()});
+ assert(await page.locator('.state-card287').count()>0,'History empty state missing');
+ await capture('stage5-history-empty');
+ await page.evaluate(()=>{conflict277=true;status('Cloud changed')});
+ assert(await page.evaluate(()=>syncState287()==='conflict'),'Conflict status not prioritised');
+ await page.evaluate(()=>{conflict277=false;clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ assert(await page.evaluate(()=>syncState287()==='saved'),'Confirmed save state missing');
+ await context.setOffline(true);
+ assert(await page.evaluate(()=>syncState287()==='offline'),'Offline status missing');
+ assert(await page.evaluate(()=>waterStatus283().startsWith('Offline')),'Inline tracker offline feedback missing');
+ await context.setOffline(false);
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;saved=JSON.stringify(s);status('Saved to cloud')});
+ const existing=await page.evaluate(()=>JSON.stringify(s.features262));
+ await page.evaluate(()=>featureSetup262(false));
+ assert(await page.locator('#features262').count()===1,'Returning user entered new account wizard');
+ assert(await page.evaluate(()=>JSON.stringify(s.features262))===existing,'Returning feature preferences changed');
+ await page.evaluate(()=>{s=fresh();delete s.features262;delete s.assessment;setupDraft287=null;featureSetup262(false)});
+ assert(await page.locator('#setup287').count()===1,'New account wizard missing');
+ await page.locator('#setup287 input[name=name]').fill('Synthetic personal name');
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.getByRole('button',{name:'Skip this step',exact:true}).click();
+ assert(await page.locator('#setup287 input[type=radio][name=theme]').count()===21,'Onboarding theme count changed');
+ await page.locator('#setup287 input[name=theme][value=balance]').check();
+ await capture('stage5-onboarding-theme-cards');
+ await page.getByRole('button',{name:'Continue',exact:true}).click();
+ await page.locator('#setup287 input[name=quotes]').uncheck();
+ await page.getByRole('button',{name:'Enter my space',exact:true}).click();
+ assert(await page.evaluate(()=>s.personalName287==='Synthetic personal name'&&s.theme==='balance'&&!Object.values(s.features262).some(Boolean)&&!contentPrefs276().quotes),'Optional zero-feature setup preferences lost');
+ assert(await page.evaluate(()=>profile.display_name==='Sample user'),'Personal name changed social profile');
+ await capture('stage5-zero-features');
+ await page.evaluate(()=>{clearTimeout(timer);timer=null;authScreen('','login')});
+ assert(await page.locator('.welcome287').count()===1,'Brand welcome missing');
+ assert(await page.locator('.welcome-features287 span').count()===4,'Welcome feature tiles missing');
+ assert(await page.getByRole('button',{name:'Log in',exact:true}).count()===1,'Redundant login button');
+ await capture('stage5-welcome');
+ await page.evaluate(()=>authScreen('Synthetic reset message','reset'));
+ assert(await page.locator('#authform input[name=email]').count()===1&&await page.locator('#authform input[name=password]').count()===0,'Reset form changed');
+ assert(await page.getByRole('button',{name:'Back to log in',exact:true}).count()===1,'Reset back navigation missing');
+ assert(await page.getByRole('button',{name:'Forgot password?',exact:true}).count()===0,'Redundant reset navigation');
+ await capture('stage5-reset');
 }
 await context.close();
 if(errors.length)throw Error('Browser exceptions: '+errors.join('; '));if(evidence.length<10)throw Error('Insufficient baseline captures');
