@@ -33,7 +33,11 @@ function previewBoot(){
   profile={display_name:'Sample user',username:'sample',bio:''};
   ready=true;releasePending274=false;actOwner=account.id;acts=[];
   loadActivities=()=>{};loadSocial=()=>{};queueScore26=()=>{};updateScore=()=>{};
+  syncLabel287=()=>JSON.stringify(s)===saved?'Saved in preview tab only':'Unsaved preview changes…';
+  waterStatus283=()=>JSON.stringify(s)===saved?'Saved in preview tab only':'Unsaved preview changes…';
   sync=async()=>{clearTimeout(timer);saved=JSON.stringify(s);status('Saved in preview tab only');return true};
+  activityForm=()=>{alert('Activity editing needs an isolated activity store; not available in this first preview.')};
+  profileForm=()=>{alert('Profile editing is unavailable in this preview.')};
   logout=async()=>{alert('Preview only. Reload to reset sample records.')};
   shareApp=async()=>{alert('Sharing is disabled in this preview.')};
   exportAccount277=async()=>{alert('Account export is unavailable in this preview.')};
