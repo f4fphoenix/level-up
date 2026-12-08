@@ -26,8 +26,33 @@ try{
  assert.equal(result.ok,true);assert.equal(result.after-result.before,250);assert.equal(result.saved,true);assert.match(result.label,/preview tab only/);
  for(const key of ['body','hydration','sleep','steps','heart'])await page.evaluate(k=>openMetric273(k),key);
  for(const tab of ['Today','Health','Profile','Settings','Activity','Cycle','Wellbeing','Private','Progress','Rewards'])await page.evaluate(t=>{if(allowed262(t))go(t)},tab);
+ // Exercise the original activity editor rather than directly mutating the store.
+ await page.evaluate(()=>{go('Activity');activityForm()});
+ await page.locator('#af [name="sport"]').selectOption('run');
+ await page.locator('#af [name="title"]').fill('Synthetic morning run');
+ await page.locator('#af [name="distance"]').fill('5');
+ await page.locator('#af [name="minutes"]').fill('30');
+ await page.locator('#af button.primary').click();
+ await page.waitForFunction(()=>acts.length===1&&!modal.open);
+ assert.equal(await page.evaluate(()=>acts[0].distance_m),5000);
+ const id=await page.evaluate(()=>acts[0].id);
+ await page.evaluate(id=>activityForm(id),id);
+ await page.locator('#af [name="distance"]').fill('6');
+ await page.locator('#af button.primary').click();
+ await page.waitForFunction(()=>acts.length===1&&acts[0].distance_m===6000&&!modal.open);
+ assert.equal(await page.evaluate(()=>acts[0].id),id);
+ await page.evaluate(id=>activityForm(id),id);
+ page.once('dialog',d=>d.accept());
+ await page.locator('#deleteAct').click();
+ await page.waitForFunction(()=>acts.length===0&&!modal.open);
+ await page.evaluate(()=>activityForm());
+ await page.locator('#af [name="title"]').fill('Synthetic walk');
+ await page.locator('#af [name="sport"]').selectOption('walk');
+ await page.locator('#af button.primary').click();
+ await page.waitForFunction(()=>acts.length===1&&!modal.open);
  await page.reload();await page.getByText('INTERNAL PREVIEW · fictional data only · resets on reload',{exact:true}).waitFor();
  assert.equal(await page.evaluate(()=>waterTotal280()),result.before);
+ assert.equal(await page.evaluate(()=>acts.length),0,'Activity store must reset on reload');
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  console.log('Preview smoke checks passed: boot, CSP probe, hydration, navigation, reload reset.');
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
