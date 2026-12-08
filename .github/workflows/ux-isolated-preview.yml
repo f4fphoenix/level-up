@@ -1,0 +1,35 @@
+name: Isolated preview validation
+on:
+  push:
+    branches: [feature/ux-07-isolated-preview]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check tools/build-isolated-preview.cjs
+          node tools/build-isolated-preview.cjs "$RUNNER_TEMP/ly-preview"
+          npm install --no-save --ignore-scripts --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: node tests/isolated-preview.cjs "$RUNNER_TEMP/ly-preview"
+      - name: Record preview provenance
+        run: |
+          node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p));m.commit=process.env.GITHUB_SHA;m.workflowRun=process.env.GITHUB_RUN_ID;m.validation="browser-smoke-passed";fs.writeFileSync(p,JSON.stringify(m,null,2))' "$RUNNER_TEMP/ly-preview/PREVIEW.json"
+          printf '%s\n' 'INTERNAL PREVIEW — synthetic data only.' 'Serve this folder over HTTP on a separate origin. Never serve from the production origin.' 'Records reset on reload. No cloud authentication or persistence. Not for external beta.' > "$RUNNER_TEMP/ly-preview/README.txt"
+      - name: Package validated preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: ly-internal-preview-${{ github.sha }}
+          path: ${{ runner.temp }}/ly-preview/
+          if-no-files-found: error
+          retention-days: 7
